@@ -99,6 +99,9 @@
         .hud-notices { margin-top: 10px; line-height: 1.45; }
         .hud-notices > div { margin-bottom: 8px; }
         .hud-notices .k { display: block; min-width: 0; line-height: 1.7; }
+        /* Phones, upright or on their side: no event descriptions, only the phase, the time, distance and altitude, and
+           messages about the device itself (the user, 22.12.2026) */
+        @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) { .hud-notices > div:not(.device) { display: none; } }
 
         .phase {
             font-size: 11px;
@@ -120,7 +123,7 @@
         .play-strip {
             position: absolute;
             left: 24px;
-            right: 24px;
+            right: calc(var(--panel-w) + 24px);     /* stops at the panel's left edge */
             bottom: 20px;
             display: flex;
             align-items: center;
@@ -221,13 +224,8 @@
             font-size: 10px;
             letter-spacing: 1px;
             text-transform: uppercase;
-            background: rgba(0, 0, 0, 0.6);
             flex-shrink: 0;
             white-space: nowrap;
-        }
-
-        #realtime.active {
-            background: rgba(26, 26, 26, 0.8);
         }
 
         /* ---------- Sliders (natural_harmonics) ---------- */
@@ -287,9 +285,6 @@
             flex-direction: column;
         }
 
-        /* The play strip and the info overlay stop at the panel's left edge */
-        .play-strip { right: calc(var(--panel-w) + 24px); }
-
         .panel-head {
             padding: 20px 20px 16px;
             display: flex;
@@ -319,10 +314,9 @@
             gap: 14px;
         }
 
-        /* Exit: a link drawn as a button, full width just above Reset all (the user, 17.12.2026) */
+        /* Exit and Sources: links drawn as buttons, in the end row above Reset */
         .exit-link {
             display: block;
-            width: 100%;
             padding: 7px 4px;
             border: 1px solid #404040;
             color: #c4c4c4;
@@ -335,11 +329,6 @@
             cursor: pointer;
             transition: none;
             user-select: none;
-        }
-
-        .exit-link:hover {
-            border-color: #6b6b6b;
-            background: #0b0b0b;
         }
 
         /* Hamburger: fixed top right, shows or hides all controls; stays in place in both states */
@@ -393,8 +382,7 @@
            so Play and Real time keep Exit's width */
         .panel-body > .end-row { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .end-row > * { min-width: 0; white-space: nowrap; }
-        .end-row > .reset-all { margin-top: 0; width: auto; grid-column: 1 / -1; }
-        .end-row > .exit-link { width: auto; }
+        .end-row > .reset-all { grid-column: 1 / -1; }
         .panel-body > #sliders { margin-bottom: 18px; }
 
         .panel-body::-webkit-scrollbar { width: 4px; }
@@ -415,8 +403,7 @@
             gap: 6px;
         }
 
-        .toggle-pair button,
-        .toggle-single {
+        .toggle-pair button {
             padding: 7px 4px;
             font-size: 10px;
             letter-spacing: 1px;
@@ -444,20 +431,10 @@
         }
 
         button.reset-all {
-            background: #1a0000;
-            border-color: #800000;
-            color: #ff6666;
-            margin-top: 14px;
             padding: 7px 4px;
             font-size: 10px;
             letter-spacing: 1px;
             text-transform: uppercase;
-            width: 100%;
-        }
-
-        button.reset-all:hover {
-            background: #330000;
-            border-color: #cc0000;
         }
 
         .divider {                     /* a gap only: no separator lines (the user, 17.12.2026) */
@@ -509,17 +486,20 @@
 
         /* Right column and play strip: compressed contrast - the white elements (knobs, button text,
            active borders) are dimmed, the grey texts (labels, values, ticks, title) are brightened */
-        :is(.panel, .play-strip) button:not(.reset-all) { color: #c4c4c4; border-color: #404040; }
-        :is(.panel, .play-strip) button:not(.reset-all):hover { border-color: #6b6b6b; background: #0b0b0b; }
+        /* Every button is opaque, also when idle, so that it reads on any sky: the same greys as Reset (the user, 22.12.2026) */
+        :is(.panel, .play-strip) button:not(.reset-all),
+        .exit-link { color: #c4c4c4; border-color: #404040; background: #0b0b0b; }
+        :is(.panel, .play-strip) button:not(.reset-all):hover,
+        .exit-link:hover { border-color: #6b6b6b; background: #161616; }
         :is(.panel, .play-strip) button.active,
         :is(.panel, .play-strip) button.active:hover { color: #e6e6e6; border-color: #d9d9d9; background: #2e2e2e; box-shadow: inset 0 0 0 1px #d9d9d9; }
-        #realtime.active { background: #2e2e2e; }   /* active buttons: border looks 2 px, no button grows (16.12.2026) */
+        #realtime.active, #realtime.active:hover { background: #2e2e2e; }   /* active buttons: border looks 2 px, no button grows (16.12.2026) */
         .panel button.r-btn { color: #a6a6a6; }
-        .panel button.reset-all { color: #c4c4c4; border-color: #6b6b6b; background: #0b0b0b; }   /* white (compressed), was red */
+        .panel button.reset-all { color: #c4c4c4; border-color: #6b6b6b; background: #0b0b0b; }   /* white (compressed) */
         .panel button.reset-all:hover { border-color: #858585; background: #161616; }
         /* Play / Pause: white (compressed), same border as Reset all */
         .play-strip #play { color: #c4c4c4; border-color: #6b6b6b; }
-        .play-strip #play:hover { border-color: #858585; background: rgba(22, 22, 22, 0.8); }
+        .play-strip #play:hover { border-color: #858585; background: #161616; }
         :is(.panel, .play-strip) input[type="range"] { background: #4d4d4d; }
         :is(.panel, .play-strip) input[type="range"]::-webkit-slider-thumb { background: #a6a6a6; }
         :is(.panel, .play-strip) input[type="range"]::-moz-range-thumb { background: #a6a6a6; }
@@ -686,15 +666,17 @@
             line-height: 1.4;
             color: #c4c4c4;
             border-color: #404040;
+            background: #0b0b0b;
         }
-        .intro-locs button:hover { border-color: #6b6b6b; background: #0b0b0b; }
+        .intro-locs button:hover { border-color: #6b6b6b; background: #161616; }
         /* Albion is the selected location by default (START starts there), drawn like the panel's selected buttons */
         .intro-locs button.active,
         .intro-locs button.active:hover { color: #e6e6e6; border-color: #d9d9d9; background: #2e2e2e; box-shadow: inset 0 0 0 1px #d9d9d9; }
         @media (max-width: 768px) { .intro .keys { display: none; } }   /* no keyboard on a phone */
-        /* The crater's first day switched off (the user, 21.12.2026): its buttons and key text are shown only when
-           CRATER_ON (in the script) puts the class crater-on on the body */
-        body:not(.crater-on) .crater-only { display: none !important; }
+        /* A location this device cannot draw (drawFailed) */
+        :is(.presets, .intro-locs) button:disabled,
+        :is(.presets, .intro-locs) button:disabled:hover { color: #4d4d4d !important; border-color: #262626 !important; background: #0b0b0b !important; cursor: default; }
+        .intro, .info { outline: none; }     /* focused by the script when they open */
     </style>
 </head>
 <body class="controls-hidden">
@@ -705,7 +687,7 @@
         <canvas id="overlay"></canvas>
         <div class="scrim scrim-bottom"></div>
 
-        <div class="play-strip" id="playStrip">
+        <div class="play-strip">
             <button id="play">PLAY</button>
             <div class="speed">
                 <span class="label">Speed</span>
@@ -719,7 +701,7 @@
             </div>
         </div>
 
-        <div class="info" id="info">
+        <div class="info" id="info" role="region" aria-label="Information" tabindex="-1">
             <img src="pteroscillator-QRcode.svg" class="qr" width="160" height="160" alt="QR code to pteroscillator.github.io">
             <h2>Keyboard</h2>
             <div class="keys">
@@ -730,7 +712,7 @@
                 <span class="k"><kbd>W</kbd></span><span class="sep">:</span><span class="d">Real time on / off<small>switching off during playback speeds up smoothly from 1x to log time over 3 s</small></span>
                 <span class="k"><kbd>Q</kbd></span><span class="sep">:</span><span class="d">show / hide controls</span>
                 <span class="k"><kbd>0</kbd></span><span class="sep">:</span><span class="d">reset<small>location kept, back to T-1 min</small></span>
-                <span class="k"><kbd>1</kbd> - <kbd class="loc-max">5</kbd></span><span class="sep">:</span><span class="d">locations<small>1 Albion, 2 Mexico coast, 3 Gulf coast, 4 low orbit, 5 high orbit<span class="crater-only">, 6 crater</span></small></span>
+                <span class="k"><kbd>1</kbd> - <kbd class="loc-max">5</kbd></span><span class="sep">:</span><span class="d">locations<small id="locKeys"></small></span>
             </div>
 
             <h2>Reconstruction</h2>
@@ -743,13 +725,13 @@
             <p>Spherical Earth (radius 6371 km), two-body hyperbolic trajectory under Earth's gravity only (GM = 398600 km3/s2); the Sun's and Moon's gravity and atmospheric drag on the body are neglected. Entry speed is geocentric, at 120 km altitude.</p>
             <p>Earth rotates once per sidereal day (86164 s) about an axis set by the paleolatitude of the impact site, derived from the paleomagnetic inclination of Chicxulub melt rocks (tan I = 2 tan lat). Compass directions (approach direction, observer bearing) are taken as present-day directions; the rotation of the Yucatan block since 66 Ma is neglected.</p>
             <p>The Sun's elevation (-15 deg, deep twilight) and azimuth (290 deg WNW) at the observer at the moment of impact are assumptions. Its declination is held fixed over the 30 days; its right ascension drifts by about 1 deg per day, so day and night follow the solar day.</p>
-            <p>Approach brightness: reflected sunlight, absolute magnitude H from diameter and albedo, HG phase function (G = 0.15), Earth's shadow (umbra and penumbra, Earth radius enlarged by 2 % for the atmosphere; about 10 mag of refracted light remains in the umbra), refraction near the horizon and extinction of 0.25 mag per airmass. The sky geometry uses an eye height of 2 m above sea level; the landscape puts the eye 2 m above a low rise about 11 m above sea level (the difference in the horizon is below 0.1 deg). On the Gulf coast the eye is 42 m above the sea and the sea horizon about 0.2 deg lower than the sky's; there the falling dust is measured from the eye's real height.</p>
+            <p>Approach brightness: reflected sunlight, absolute magnitude H from diameter and albedo, HG phase function (G = 0.15), Earth's shadow (umbra and penumbra, Earth radius enlarged by 2 % for the atmosphere; about 10 mag of refracted light remains in the umbra), refraction near the horizon and extinction of 0.25 mag per airmass. The sky geometry uses an eye height of 2 m above sea level; the landscape puts the eye 2 m above a low rise about 11 m above sea level (the difference in the horizon is below 0.1 deg). On the Gulf coast the eye is about 50 m above the sea and the sea horizon about 0.2 deg lower than the sky's; there the falling dust is measured from the eye's real height.</p>
             <p>Sky: physically based single and multiple scattering by air molecules, aerosols and ozone (after Hillaire 2020), including Earth's shadow on the sky in twilight. The aerosol load is set for a humid, slightly hazy sea-level atmosphere (total extinction about 0.25 mag per airmass). At night: airglow (brighter towards the horizon), unresolved starlight and a procedural Milky Way.</p>
             <p>Stars: procedural (the constellations 66 Ma differed from today's), about 15 000 stars to mag 7 with a realistic magnitude distribution and colours, refracted, dimmed and reddened near the horizon, twinkling, and turning with the Earth. Stars and the unresolved body are drawn by how far they are above the naked-eye limit for the local sky brightness. Once resolved, the body is drawn as a lit disc with its phase, Earth's shadow and earthshine.</p>
             <p>Landscape at Albion: a low karst surface (hummocks and sinkholes, 3-10 m of relief, limestone showing through soil and leaf litter) sloping gently to a shallow sea about 2-2.5 km to the north, seen as a thin water line below the sea horizon (about 13 km away). Conifer forest (araucarians, tiered or flat-topped) inland to the south and along the shore further east and west; between the observer and the sea, open coastal scrub of cycads, tree ferns, shrubs and ferns. The plants are Cretaceous types but their shapes, sizes and spacing are illustrative, and the coastline is plausible, not proven. Ground and plants are lit by the Sun, the sky and the fireball or plume, with haze in the distance; the ground casts its own shadows, the plants do not. The sea reflects the sky and the fireball.</p>
-            <p>Gulf coast (preset "Gulf coast - 1 380 km NW"): the northern coastal plain of the Gulf of Mexico 66 million years ago, in today's central Texas. The K-Pg beds of the Brazos River lay under about 100 m of sea, so the observer stands on the shore about 100 km to the west of them. The shore runs SW to NE about 1.5 km to the southeast, towards ground zero, with a shelf sea about 250 km wide beyond it. The observer stands on a low plateau about 40 m above the sea (the eye at 42 m), whose seaward edge drops as a bluff to a coastal plain about 15 m high; this vantage point is an artistic choice, so that the sea can be seen. Broadleaf trees, swamp-cypress-like conifers, fan palms, shrubs and ferns, with mixed forest inland; the plants are interpolated between Late Cretaceous floras of western Texas and northern Mexico, and their shapes, sizes and spacing are illustrative. The hour is not known: the page assumes 07:00 local solar time, with the Sun 16 deg up in the east. At this distance the heat is about a tenth of what ignites trees, so nothing burns.</p>
+            <p>Gulf coast (preset "Gulf coast - 1 380 km NW"): the northern coastal plain of the Gulf of Mexico 66 million years ago, in today's central Texas. The K-Pg beds of the Brazos River lay under about 100 m of sea, so the observer stands on the shore about 100 km to the west of them. The shore runs SW to NE about 1.5 km to the southeast, towards ground zero, with a shelf sea about 250 km wide beyond it. The observer is above a flat coastal plain, itself about 15 m above the sea, with the eye 35 m above the ground: this height is an artistic licence, so that the sea shows on the horizon and the waves can be seen from above as they run under the observer. Before the tsunami comes, from about T+2 h 05 min to T+2 h 25 min, the view tilts down. Broadleaf trees, swamp-cypress-like conifers, fan palms, shrubs and ferns, with mixed forest inland; the plants are interpolated between Late Cretaceous floras of western Texas and northern Mexico, and their shapes, sizes and spacing are illustrative. The hour is not known: the page assumes 07:00 local solar time, with the Sun 16 deg up in the east. At this distance the heat is about a tenth of what ignites trees, so nothing burns.</p>
             <p>Gulf coast, the fall and the light: the ejecta arrive about 10 min after impact, much thinner than at Albion. The coarse fall, mostly spherules about 1 mm across, is heaviest at about T+30 to 50 min and mostly over by about T+1.5 h; it leaves a layer about 0.27 m thick, dark grey-green, then dusted pale grey as the finest dust settles last (estimates; Smit 1999: over 3 cm of ejecta within about 2 500 km of the crater, spherules about 1 mm across, up to 2.3 mm). How much fine dust hung over the coast in these hours is not known; it was probably much darker. The page keeps a dim daylight (licence): at T+2.5 h about 3 % of clear daylight, the Sun's disc hidden, and a visibility of about 3 km.</p>
-            <p>Gulf coast, the tsunami: in the model of Range et al. 2022 the waves cross the deep Gulf within about 1 h; here they then cross the shelf at about 30 m/s and reach the shore at about T+2.5 h (estimate, uncertain by about 1 h). Range et al. do not model the waves on land, so the rest is an estimate: the first crest stands about 33 m above the sea at the shore and floods the plain nearly level, stopping about 10 m below the eye; six more crests follow every 10 min, each 0.8 times the one before, and the last has drained by about T+3 h 40 min (Smit 1999: 6 to 8 sand sheets in the Gulf beds, left by successive waves). Matsui et al. 2002 model the wave from the collapse of the crater instead: at the Brazos sites the sea first drops at about T+5 h, the main wave comes about T+10 h, and the run-up exceeds 150 m on average; the page follows Range et al. Evidence for the tsunami: the sandstone at the Brazos River (Bourgeois et al. 1988) and buried megaripples about 16 m high and 600 m apart under Louisiana (Kinsland et al. 2021). The tsunami reading of these beds is contested (Keller, Stinnesbeck and co-workers, for example Keller et al. 2007). Timeline: the Gulf preset runs to T+4 h instead of T+3 h; playback slows to 30 times real time (at the default speed) from about T+2 h 05 min to T+3 h 50 min, through the crests; the last fifth of the time slider runs linearly from T+1 h to T+4 h.</p>
+            <p>Gulf coast, the tsunami: in the model of Range et al. 2022 the waves cross the deep Gulf within about 1 h; here they then cross the shelf at about 30 m/s and reach the shore at about T+2.5 h (estimate, uncertain by about 1 h). Range et al. do not model the waves on land, so the rest is an estimate: the first crest stands about 33 m above the sea at the shore and floods the plain nearly level, under the observer (about 16 m deep there, 19 m below the eye) and up to the first low hills about 3 km inland; every plant is swept away where the water gets more than 1 m deep; six more crests follow every 10 min, each 0.8 times the one before, and the last has drained by about T+3 h 40 min (Smit 1999: 6 to 8 sand sheets in the Gulf beds, left by successive waves). Matsui et al. 2002 model the wave from the collapse of the crater instead: at the Brazos sites the sea first drops at about T+5 h, the main wave comes about T+10 h, and the run-up exceeds 150 m on average; the page follows Range et al. Evidence for the tsunami: the sandstone at the Brazos River (Bourgeois et al. 1988) and buried megaripples about 16 m high and 600 m apart under Louisiana (Kinsland et al. 2021). The tsunami reading of these beds is contested (Keller, Stinnesbeck and co-workers, for example Keller et al. 2007). Timeline: the Gulf preset runs to T+4 h instead of T+3 h; playback slows to 30 times real time (at the default speed) from about T+2 h 05 min to T+3 h 50 min, through the crests; the last fifth of the time slider runs linearly from T+1 h to T+4 h.</p>
             <p>From space (presets "Low orbit - 400 km" and "High orbit - 36 000 km"): two cameras above the Earth instead of an observer on the ground. Both keep Albion's Sun (the impact at deep twilight there), so ground zero lies on the night side, a few degrees past the terminator, with the sunlit side to the west. The low orbit camera is 400 km up, above a point 1 000 km southeast of ground zero, looking northwest; "Impact site" tilts it up to follow the plume. This is an artistic licence: the camera hovers still over the turning Earth, while a real spacecraft at 400 km circles the Earth every 92 min, at about 7.7 km/s, and would pass the site within a few minutes. The high orbit camera is geostationary, 35 790 km above the equator at ground zero's longitude: a geostationary spacecraft does stay fixed over one point, so this view needs no licence. Its field of view is set so that the Earth's disc fills most of the window.</p>
             <p>From space, the map: the land and seas of 66 million years ago come from the PALEOMAP PaleoDEMs (Scotese and Wright 2018), their map of the Cretaceous-Paleogene boundary, rotated so that the crater lies at the page's paleolatitude (25.8 deg N). The map gives elevation only, so the colours are illustrative: forest on land, drier and paler in the subtropical belts, brown then grey with height, no ice caps; turquoise shallow shelves (the Yucatan platform) and a dark deep sea. There are no clouds, and the crater itself is not drawn. The air is drawn with the same scattering model as the sky on the ground: the blue limb, the twilight arc along the terminator and a faint airglow shell at night.</p>
             <p>From space, the fireball, the plume and the ejecta: the entry fireball, its trail and the plume follow the same model as on the ground. Seen from orbit the plume is built on the curved Earth, a billowing dome on a column, rising to about 1 400 km at about T+8.5 min, then spreading flat; its shape seen from above is qualitative. It is lit by the Sun, with the soft red edge of Earth's shadow, and its glow lights the night ground around ground zero. The ejecta curtain is a ring widening over the globe: dense out to about 3 100 km (about T+17.5 min), thinning out to about 7 900 km (about T+43 min), where the ballistic model ends; beyond, a front of the fastest ejecta is assumed to reach the antipode at about T+80 min (estimate). From the low orbit the curtain sweeps past the camera at about T+6 min: ejecta fly this high there, and a real spacecraft would be hit. Where the ejecta have landed the ground turns dusty brown under a haze of falling debris (colour and amounts are estimates).</p>
@@ -763,16 +745,16 @@
             <p>Shock layer: a blackbody at the shock temperature (20 000 K, assumption), evaluated in the visual (V) band - Planck radiance at 555 nm times the width of the eye's sensitivity curve - and compared with the Sun (V = -26.74, 5772 K). A body larger than the atmospheric scale height (about 8 km) pushes a layer of hot air much wider than itself: the luminous radius is 1.2 times the body radius plus up to 12 km. The layer becomes opaque as the air gets denser: faint at 100 km, full from about 70 km. Its light is scattered by the air (single scattering, Earth's shadow included) and lights the sky and the ground.</p>
             <p>Trail: the hot wake cools in seconds; a fainter ionised train remains for minutes (qualitative).</p>
             <p>Impact: energy from the body's mass (density 2600 kg/m3, assumption) and speed. After Collins, Melosh and Marcus 2005: fireball radius 0.002 E^(1/3) m, time of maximum radiation = fireball radius / impact speed, temperature then about 3000 K, 0.3 % of the energy radiated as heat, transient crater from pi-scaling. The plume first grows as a hot hemisphere (Sedov-like), then rises above the atmosphere at about 5 km/s, spreads, cools and clears; its shape, texture and cooling are qualitative. The thermal pulse shown is the light of this plume; Collins et al. give a larger total (their fireball keeps radiating at 3000 K).</p>
-            <p>Scorching and fires : the heat reaching the observer is added up over time (the plume's thermal radiation on a surface facing it, shaded by the ejecta curtain and then by the falling debris). Ignition exposures come from nuclear test data (Glasstone and Dolan 1977, as used by Collins et al. 2005) : 0.25 MJ/m2 for deciduous trees and 0.38 MJ/m2 for grass at 1 Mt, scaled with the energy as E^(1/6), since a larger fireball delivers its heat more slowly. With the default settings that is about 5.5 and 8.4 MJ/m2, and the observer receives about 18 MJ/m2, most of it in the first minute. Leaves brown and dry before they ignite. Dry litter catches fire first, within seconds. Live crowns resist (in laboratory tests a pulse shorter than a minute did not ignite living foliage, Belcher et al. 2015), so each crown gets its own ignition dose, 1.5 to 6 times the tree value (estimate); with the default settings about 4 crowns in 10 burn. Flames last about a minute in the litter and a few minutes in the crowns, then embers glow until the deposit buries them: the litter under the first spheroid pulse, the crowns when the flow sweeps them away (see Deposit; estimates). While the plume shines the flames look faint beside it; once it fades they light the landscape and the falling dust from below. Flame temperature 1300 K, emissivity 0.6 (estimates).</p>
-            <p>Smoke : the burning litter and crowns, and the scorched leaves that dry without igniting (pyrolysis smoke and steam), fill the air with smoke. It is drawn as one layer from the ground up to a top that rises at about 5 m/s, to about 1.2 km by the time the debris arrives, thickening as the fires burn; the falling debris then washes it out. No source gives the amount of smoke here : it is an estimate, a vertical optical depth of about 0.15 with the default settings, a moderate haze (smoke over large wildfires is often much thicker), chosen to keep the scene readable. Seen from inside the layer the path through it is long near the horizon, so the low sky and the distant landscape are veiled first. The smoke is brown-grey, lit by the sky, the plume and the fires below; it dims the plume's light on the landscape a little (by about 15 % with the default settings) but does not change the heat dose, as it is thin while the heat is strongest. Smoke columns above single trees are not drawn.</p>
+            <p>Scorching and fires: the heat reaching the observer is added up over time (the plume's thermal radiation on a surface facing it, shaded by the ejecta curtain and then by the falling debris). Ignition exposures come from nuclear test data (Glasstone and Dolan 1977, as used by Collins et al. 2005): 0.25 MJ/m2 for deciduous trees and 0.38 MJ/m2 for grass at 1 Mt, scaled with the energy as E^(1/6), since a larger fireball delivers its heat more slowly. With the default settings that is about 5.5 and 8.4 MJ/m2, and the observer receives about 18 MJ/m2, most of it in the first minute. Leaves brown and dry before they ignite. Dry litter catches fire first, within seconds. Live crowns resist (in laboratory tests a pulse shorter than a minute did not ignite living foliage, Belcher et al. 2015), so each crown gets its own ignition dose, 1.5 to 6 times the tree value (estimate); with the default settings about 4 crowns in 10 burn. Flames last about a minute in the litter and a few minutes in the crowns, then embers glow until the deposit buries them: the litter under the first spheroid pulse, the crowns when the flow sweeps them away (see Deposit; estimates). While the plume shines the flames look faint beside it; once it fades they light the landscape and the falling dust from below. Flame temperature 1300 K, emissivity 0.6 (estimates).</p>
+            <p>Smoke: the burning litter and crowns, and the scorched leaves that dry without igniting (pyrolysis smoke and steam), fill the air with smoke. It is drawn as one layer from the ground up to a top that rises at about 5 m/s, to about 1.2 km by the time the debris arrives, thickening as the fires burn; the falling debris then washes it out. No source gives the amount of smoke here: it is an estimate, a vertical optical depth of about 0.15 with the default settings, a moderate haze (smoke over large wildfires is often much thicker), chosen to keep the scene readable. Seen from inside the layer the path through it is long near the horizon, so the low sky and the distant landscape are veiled first. The smoke is brown-grey, lit by the sky, the plume and the fires below; it dims the plume's light on the landscape a little (by about 15 % with the default settings) but does not change the heat dose, as it is thin while the heat is strongest. Smoke columns above single trees are not drawn.</p>
             <p>Ejecta curtain: an inverted cone at 45 deg whose base is where ballistic ejecta land at that moment (launch at 45 deg on a spherical Earth, Kepler orbit, from the transient crater rim), dense near the base, thinner higher up, fastest dense ejecta 5 km/s.</p>
-            <p>Debris fall : the ejecta land at the base of the curtain, so the fall spreads out from the impact with it. A place gets its first spherules about 15 s before the base reaches it and the full fall a few seconds after; the amount grows about 1 000 times across that front (sparse spherules first, then the downpour). In the full fall the visibility is about 150 m (estimates). The light is dimmed along each line of sight, so the horizon towards the impact goes first, then the sky above, then the near landscape; the side away from the impact stays clear a little longer. Re-entering ejecta heat the air, which glows dull red (qualitative). Close to you the grains are drawn as falling streaks. Single fine spherules come about half a minute before the curtain base, many still glowing orange-red from re-entry heating and cooling as they fall; then more and coarser grains in uneven gusts, up to a downpour about a minute after the base (the spherule bed lies under the coarse deposit at Albion), thinning over about half an hour while the fine dust stays. Sizes range from about 1 mm to 2 cm, the larger falling faster, each on its own slanting path in the gusts (sizes, speeds, timing and the glowing share are estimates; most spherules probably cooled higher up). They fall at their own speed even when the simulation is sped up, and stop when it is paused.</p>
+            <p>Debris fall: the ejecta land at the base of the curtain, so the fall spreads out from the impact with it. A place gets its first spherules about 15 s before the base reaches it and the full fall a few seconds after; the amount grows about 1 000 times across that front (sparse spherules first, then the downpour). In the full fall the visibility is about 150 m (estimates). The light is dimmed along each line of sight, so the horizon towards the impact goes first, then the sky above, then the near landscape; the side away from the impact stays clear a little longer. Re-entering ejecta heat the air, which glows dull red (qualitative). Close to you the grains are drawn as falling streaks. Single fine spherules come about half a minute before the curtain base, many still glowing orange-red from re-entry heating and cooling as they fall; then more and coarser grains in uneven gusts, up to a downpour about a minute after the base (the spherule bed lies under the coarse deposit at Albion), thinning over about half an hour while the fine dust stays. Sizes range from about 1 mm to 2 cm, the larger falling faster, each on its own slanting path in the gusts (sizes, speeds, timing and the glowing share are estimates; most spherules probably cooled higher up). They fall at their own speed even when the simulation is sped up, and stop when it is paused.</p>
             <p>Deposit: at Albion the ejecta left a bed of spheroids about 1 m thick, laid by up to four discrete flows, then about 15 m of coarse debris from one turbulent flow that came from the impact side, from the NNW (Pope et al. 1999, Ocampo et al. 1997, Kiyokawa 2006). The page shows four thin pulses of 0.25 m each in the 40 s before the curtain base arrives, then the flow: its front passes you about 5 s after the base and moves on at 200 m/s, and behind it the ground rises about 15 m within a minute, the last metres settling within about 3 minutes. The flow fills the hollows first and buries the karst, it sweeps the plants away where it passes, and the fires go out under the deposit. Your eye rides up with the new ground, about 18 m where you stand. The deposit thins out towards the shore and stops at the waterline: the shallow sea is left as it is, although the flow probably filled part of it. No source gives the speed, duration or temperature of the flow, so these numbers are estimates. The flow is drawn as a low, billowing layer racing along the ground and passing under you: about 1 m deep, with billows up to about 1.5 m, so that your eye, 2 m above the ground, stays above it. A real flow may well have been thicker; it is kept low here so that the view is not lost inside it. Its front glows from hot spheroids and fragments (about 1 000 K), dimming within a few seconds as cooler dust mixes in and fading within a minute or so as the flow cools; the layer thins as it lays its load down and is gone after about a minute and a half. Its glow lights the dust around it, and the fires it buries no longer light anything. To show the front coming, its glow is dimmed less by the debris fall than the rest, and the glow it casts on the dust ahead of it is made stronger and reaches further than it would, so that it shows about 500 m away, some 2.5 s before it arrives. Its depth, density and glow are estimates, and these visibility aids are artistic choices.</p>
             <p>Blocks: around the arrival of the curtain base, from about 10 s before it to 30 s after, blocks of 10 cm to 2 m come in from the impact side at a slant and strike the ground around you, each throwing up a puff of dust. At Albion the coarse deposit holds polished and ablated cobbles, read as ballistic ejecta that crossed the high atmosphere, and the debris was sorted by air drag (Pope et al. 1999, Ocampo et al. 1997): small grains lose their speed within metres and fall nearly vertically, larger blocks keep more of it. The page draws them at 300 to 1 500 m/s and 45 to 20 deg above the horizon, the larger faster and flatter, the faster ones glowing dull red to orange from air heating (about 700 to 1 200 K). No source gives their number, speed, slant or temperature here, so these are estimates. Each block is a short motion-blurred streak, as an object crossing 20 m or more in a sixtieth of a second would look. Looking towards the impact they come at you; looking away they pass overhead and land ahead. Two artistic choices keep the view steady: the glow of blocks passing within about 60 m is faded out, and no glow is drawn more than a few times brighter than the level your eyes are adapted to. The puffs are lit by the fires and by the glow of the flow; beyond about 100 m the falling debris hides most of them.</p>
             <p>Arrival times (estimates, from the great-circle distance): P waves 7 km/s, surface waves 3.75 km/s, ejecta from the ballistic flight time, air blast slowing from supersonic towards the speed of sound (0.34 km/s), tsunami after Range et al. 2022 (flooding is modelled only at the Gulf coast, see above). Shaking is shown as camera shake.</p>
 
             <h2>Uncertainties</h2>
-            <p>Body type, size, velocity, entry angle and direction are estimates from crater modelling and geochemistry. Entry brightness is approximate. The aftermath is shown qualitatively. The Moon is omitted: its position and phase are unknown. The Sun position is an assumption. The coastline at Albion is plausible, not proven. On the Gulf coast the landscape, the light in the dust, and the tsunami's arrival time, height and number of crests are estimates. From space, the map colours, the plume's shape seen from above, the ejecta beyond the ballistic model, the re-entry glow and the spread, thickness, height, colour and timing of the dust and smoke are estimates, and the hovering low orbit camera is a licence.</p>
+            <p>Body type, size, velocity, entry angle and direction are estimates from crater modelling and geochemistry. Entry brightness is approximate. The aftermath is shown qualitatively. The Moon is omitted: its position and phase are unknown. The Sun position is an assumption. The coastline at Albion is plausible, not proven. On the Gulf coast the landscape, the light in the dust, and the tsunami's arrival time, height, number of crests and reach on land are estimates, and the height of the eye is a licence. From space, the map colours, the plume's shape seen from above, the ejecta beyond the ballistic model, the re-entry glow and the spread, thickness, height, colour and timing of the dust and smoke are estimates, and the hovering low orbit camera is a licence.</p>
 
             <h2>Sources of defaults</h2>
             <p>All sources, with links: <a href="sources.html" target="_blank" rel="noopener">Sources</a>.</p>
@@ -802,7 +784,7 @@
     <button class="menu-toggle" id="menuToggle" aria-label="Show controls" aria-expanded="false" title="Show controls"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="currentColor"/><rect x="11" y="12.5" width="18" height="3" fill="#000"/><rect x="11" y="18.5" width="18" height="3" fill="#000"/><rect x="11" y="24.5" width="18" height="3" fill="#000"/></svg></button>
 
     <!-- ===== START POP-UP ===== -->
-    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" tabindex="-1">
         <div class="intro-box">
             <h1 id="introTitle">Chicxulub Impact</h1>
             <div class="keys">
@@ -816,21 +798,14 @@
                 <span class="k"><kbd>1</kbd> - <kbd class="loc-max">5</kbd></span><span class="sep">:</span><span class="d">locations</span>
             </div>
             <button id="introPlay">START</button>
-            <div class="intro-locs">
-                <button data-loc="albion" class="active">Albion, Belize - 360 km SSE</button>
-                <button data-loc="mexico">Mexico coast - 950 km W</button>
-                <button data-loc="gulf">Gulf coast - 1 380 km NW</button>
-                <button data-loc="leo">Low orbit - 400 km</button>
-                <button data-loc="geo">High orbit - 36 000 km</button>
-                <button data-loc="crater" class="crater-only">Crater - first day</button>
-            </div>
+            <div class="intro-locs"></div>     <!-- buttons made from PRESETS -->
         </div>
     </div>
 
     <!-- ===== RIGHT COLUMN ===== -->
     <div class="panel">
         <div class="panel-head">
-            <div class="page-title" id="info-toggle" title="Information">Chicxulub Impact</div>
+            <div class="page-title" id="info-toggle" title="Information" role="button" tabindex="0" aria-expanded="false" aria-controls="info">Chicxulub Impact</div>
             <div class="head-right">
                 <div class="menu-spacer"></div>
             </div>
@@ -842,14 +817,7 @@
                 <button id="btnSite" class="active" title="Face the impact site, horizon low in the frame">Impact site</button>
                 <button id="btnTrack" title="Follow the body">Auto-track</button>
             </div>
-            <div class="presets">
-                <button id="presetAlbion">Albion, Belize - 360 km SSE</button>
-                <button id="presetMexico">Mexico coast - 950 km W</button>
-                <button id="presetGulf">Gulf coast - 1 380 km NW</button>
-                <button id="presetLeo">Low orbit - 400 km</button>
-                <button id="presetGeo">High orbit - 36 000 km</button>
-                <button id="presetCrater" class="crater-only">Crater - first day</button>
-            </div>
+            <div class="presets"></div>        <!-- buttons made from PRESETS -->
 
             <div class="divider"></div>
 
@@ -871,8 +839,6 @@
         </div>
     </div>
 
-    <!-- Map of 66 Ma for the space views (From space step 1, 19.12.2026): elevation as a data URI (PALEOMAP PaleoDEMs, Scotese and Wright 2018) -->
-    <script src="paleomap.js"></script>
     <script>
     'use strict';
 
@@ -936,17 +902,14 @@
     const T_END_GULF = 4 * 3600;               // the Gulf coast preset runs on to T+4 h for the tsunami (Gulf step 0 (c))
     const T_END_SPACE = 30 * 86400;            // the space views run on to T+30 d for the darkening (From space step 4)
     const T_END_CRATER = 24 * 3600;            // the crater's first day runs to T+24 h (crater step 1, decision (b))
-    // The crater's first day switched off (the user, 21.12.2026): its two buttons are hidden (CSS, .crater-only), key 6
-    // does nothing and the keyboard lines read "1 - 5". Its code stays in the page, never built or run while off (its
-    // shader is compiled only when the view is first shown). Set to true to bring it back as accepted on 20.12.2026.
+    // The crater's first day switched off (the user, 21.12.2026): it has no buttons and no key. Its code stays in the
+    // page, never built or run while off (its shader is compiled only when the view is first shown). Set to true to
+    // bring it back as accepted on 20.12.2026.
     const CRATER_ON = false;
-    if (CRATER_ON) {
-        document.body.classList.add('crater-on');
-        document.querySelectorAll('.loc-max').forEach(el => { el.textContent = '6'; });
-    }
     // Tsunami at the Gulf coast (Gulf step 4, 17.12.2026; estimates from Range et al. 2022, Figure 3, and the notes):
     // the first crest reaches the shoreline at T+2.5 h, about 33 m above the still sea there, and floods the plain
-    // nearly level (about 31 m at the observer's rise, 10 m below the eye: Gulf step 0 (d)); the next crests follow
+    // nearly level, under the observer and up to the low hills about 3 km inland (about 31 m at the observer, 19 m
+    // below the eye: GULF_EYE, 22.12.2026); the next crests follow
     // every 10 min, each 0.8 x the one before, seven in all (step 4c: the wave keeps its period of some minutes over
     // the shelf; Smit 1999: 6-8 sand sheets from successive waves); the last has drained by about T+3 h 40 min
     const TSU_T0 = 9000, TSU_A = 33, TSU_P = 600, TSU_K = 0.8, TSU_N = 7, TSU_PRE = 1800;   // s, m, s, -, -, s (on this long before)
@@ -968,6 +931,7 @@
     const norm = a => Math.hypot(a[0], a[1], a[2]);
     const unit = a => scale(a, 1 / norm(a));
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const lerp = (a, b, f) => a + (b - a) * f;
     const angleBetween = (a, b) => Math.atan2(norm(cross(a, b)), dot(a, b));
     const wrap360 = a => ((a % 360) + 360) % 360;
     const wrap180 = a => { const w = wrap360(a); return w > 180 ? w - 360 : w; };
@@ -1152,12 +1116,11 @@
         for (let i = 1; i < T.length; i++) {
             if (val <= T[i][key]) {
                 const f = (val - T[i - 1][key]) / (T[i][key] - T[i - 1][key]);
-                return lerpN(T[i - 1][out], T[i][out], f);
+                return lerp(T[i - 1][out], T[i][out], f);
             }
         }
         return T[T.length - 1][out];
     }
-    const lerpN = (a, b, f) => a + (b - a) * f;
     const ejectaTime = rangeKm => interpBallistic('range', rangeKm, 'tof');
     const ejectaRange = tof => interpBallistic('tof', tof, 'range');
 
@@ -1650,7 +1613,7 @@
     function ignTime(hm, x) {
         const f = Math.min(Math.max(4 * Math.log2(Math.max(x, BURN_X0) / BURN_X0), 0), BURN_NX - 1);
         const i = Math.min(Math.floor(f), BURN_NX - 2);
-        return lerpN(hm.ign[i], hm.ign[i + 1], f - i);
+        return lerp(hm.ign[i], hm.ign[i + 1], f - i);
     }
     // Same as burnAt in GLSL: (flames, embers) of a cell that caught fire at ti
     function burnAt(t, ti, tau, tauE, smother) {
@@ -1953,7 +1916,12 @@
         }
         return c;
     }
+    // (kept with the model for the last time asked: the picture and the readouts of a frame use the same one)
     function spaceEjecta(m, t) {
+        if (!m.ejMemo || m.ejMemo.t !== t || m.ejMemo.view !== viewKey) m.ejMemo = { t, view: viewKey, ej: findSpaceEjecta(m, t) };
+        return m.ejMemo.ej;
+    }
+    function findSpaceEjecta(m, t) {
         const fx = m.fx, tl = ejectaLandTable(fx), last = BALLISTIC[BALLISTIC.length - 1], anti = Math.PI * R_E;
         const e = { tl, rho43: fx.rho43, curt: null, front: 0, tEnd: last.tof, camK: 1, camA: 0, camF: Infinity };
         if (!(t > 2)) return e;
@@ -2080,6 +2048,7 @@
         { id: 'fov',   label: 'Field of view', min: 10,    max: 120,   step: 1,    def: 80,    unit: 'deg',  dp: 0 },
     ];
     const VEL_COMET = 50;
+    const LOC_KEYS = ['dist', 'bear', 'sunel', 'sunaz'];     // set by the location, kept by Reset
 
     // Each preset carries its own Sun (elevation, azimuth at the observer at impact). Albion keeps dusk; Mexico the
     // same Sun as before; Gulf coast: 07:00 local solar time, same declination (boreal spring; Gulf step 0, the hour
@@ -2087,18 +2056,27 @@
     // 20.12.2026; it went back to Albion before).
     // The Gulf preset has its own landscape (Gulf step 3, 17.12.2026): the landscape follows the last preset chosen,
     // like the Sun (landKey); Reset keeps it
+    // One table for the locations: position and Sun, landscape, camera, button label, name in the key list. The panel's and
+    // the pop-up's buttons, the digit keys and the key list are all made from it, in this order
     const PRESETS = {
-        albion: { dist: 360, bear: 165, sunel: -15, sunaz: 290 },
-        mexico: { dist: 950, bear: 270, sunel: -15, sunaz: 290 },
-        gulf:   { dist: 1380, bear: 324, sunel: 16, sunaz: 93 },
+        albion: { dist: 360, bear: 165, sunel: -15, sunaz: 290, land: 'albion', view: 'ground',
+            label: 'Albion, Belize - 360 km SSE', name: 'Albion' },
+        mexico: { dist: 950, bear: 270, sunel: -15, sunaz: 290, land: 'albion', view: 'ground',
+            label: 'Mexico coast - 950 km W', name: 'Mexico coast' },
+        gulf:   { dist: 1380, bear: 324, sunel: 16, sunaz: 93, land: 'gulf', view: 'ground',
+            label: 'Gulf coast - 1 380 km NW', name: 'Gulf coast' },
         // Space views (From space step 1, 19.12.2026): Albion's position and Sun, so every effect stays the same;
         // only the camera leaves the ground
-        leo:    { dist: 360, bear: 165, sunel: -15, sunaz: 290 },
-        geo:    { dist: 360, bear: 165, sunel: -15, sunaz: 290 },
+        leo:    { dist: 360, bear: 165, sunel: -15, sunaz: 290, land: 'albion', view: 'leo',
+            label: 'Low orbit - 400 km', name: 'low orbit' },
+        geo:    { dist: 360, bear: 165, sunel: -15, sunaz: 290, land: 'albion', view: 'geo',
+            label: 'High orbit - 36 000 km', name: 'high orbit' },
         // The crater's first day (step 1, 20.12.2026): Albion's position and Sun too, so every timing stays the same;
         // the camera hangs over the crater's rim
-        crater: { dist: 360, bear: 165, sunel: -15, sunaz: 290 }
+        crater: { dist: 360, bear: 165, sunel: -15, sunaz: 290, land: 'albion', view: 'crater',
+            label: 'Crater - first day', name: 'crater' }
     };
+    const LOC_ORDER = Object.keys(PRESETS).filter(k => k !== 'crater' || CRATER_ON);
     let landKey = 'albion';                    // landscape drawn: 'albion' or 'gulf' (the last preset chosen)
     let viewKey = 'ground';                    // camera: 'ground' (the observer), 'leo', 'geo' or 'crater' (the last preset chosen)
     // Space cameras (estimates). Low orbit: 400 km above a point 1 000 km SE
@@ -2129,6 +2107,15 @@
     let model = null;
 
     const $ = id => document.getElementById(id);
+
+    // Location buttons (panel and pop-up) and the lines about their keys, from PRESETS
+    const locButton = (box, key) => document.querySelector(box + ' button[data-loc="' + key + '"]');
+    for (const box of ['.presets', '.intro-locs']) {
+        document.querySelector(box).innerHTML = LOC_ORDER.map(k => '<button data-loc="' + k + '">' + PRESETS[k].label + '</button>').join('');
+    }
+    locButton('.intro-locs', 'albion').classList.add('active');     // START starts there
+    document.querySelectorAll('.loc-max').forEach(el => { el.textContent = LOC_ORDER.length; });
+    $('locKeys').textContent = LOC_ORDER.map((k, i) => (i + 1) + ' ' + PRESETS[k].name).join(', ');
 
     function fmtGroup(n) {
         const s = Math.round(n).toString();
@@ -2167,10 +2154,11 @@
             const out = row.querySelector('.value');
             sliderEls[s.id] = { s, input, out };
             row.querySelector('.r-btn').addEventListener('click', () => {
-                setSlider(s.id, s.id === 'vel' ? velDefault() : s.def);
-                onParamsChanged();
+                setSlider(s.id, s.id === 'vel' ? velDefault() : s.id === 'fov' ? fovDefault() : s.def);
+                if (s.id !== 'fov') onParamsChanged();
             });
-            input.addEventListener('input', () => { readSlider(s.id); onParamsChanged(); });
+            // (the field of view is not part of the model: nothing to build again)
+            input.addEventListener('input', () => { readSlider(s.id); if (s.id !== 'fov') onParamsChanged(); });
             readSlider(s.id);
         });
     })();
@@ -2195,11 +2183,6 @@
     }
 
     // ---- Toggles ----
-    function setPair(aId, bId, firstActive) {
-        $(aId).classList.toggle('active', firstActive);
-        $(bId).classList.toggle('active', !firstActive);
-    }
-
     // Comet: no button since 15.11.2026 (Asteroid only); kept for a possible return
     function setComet(on) {
         ui.comet = on;
@@ -2217,30 +2200,23 @@
 
     function applyPreset(key) {
         const pr = PRESETS[key];
-        setSlider('dist', pr.dist);
-        setSlider('bear', pr.bear);
-        setSlider('sunel', pr.sunel);
-        setSlider('sunaz', pr.sunaz);
-        landKey = key === 'gulf' ? 'gulf' : 'albion';
-        setViewKey(key === 'leo' || key === 'geo' || key === 'crater' ? key : 'ground');
+        LOC_KEYS.forEach(k => setSlider(k, pr[k]));
+        landKey = pr.land;
+        viewKey = pr.view;
+        if (viewKey !== 'ground') loadMap();
         // A new location starts centred on the impact site (the user, 20.12.2026): no drag, no Auto-track and no zoom
-        // carried over; the camera snaps (no swing) and the field of view goes to the view's default
+        // carried over; the camera snaps (no swing), the eye adaptation too (the light differs between locations: dusk at
+        // Albion, day at the Gulf coast), and the field of view goes to the view's default
         setView('site');
-        setSlider('fov', viewKey === 'geo' ? geoFov() : SLIDERS.find(s => s.id === 'fov').def);
+        setSlider('fov', fovDefault());
         snapCamera = true;
+        snapAdaptation(false);
         onParamsChanged();
         timelineEndChanged();
     }
-    // Switching between the ground and the space views: the camera snaps to its new framing, the eye adaptation
-    // holds until the new view is measured (as for a layout switch), and the field of view goes to the view's
-    // default (high orbit: fitted to the disc)
-    function setViewKey(k) {
-        if (k === viewKey) return;
-        viewKey = k;
-        snapCamera = true;
-        adapt.gen++; adapt.snap = true; adapt.snapWait = 0;
-        setSlider('fov', k === 'geo' ? geoFov() : SLIDERS.find(s => s.id === 'fov').def);
-    }
+    // The view's default field of view; high orbit: fitted to the disc
+    const FOV_DEF = SLIDERS.find(s => s.id === 'fov').def;
+    const fovDefault = () => viewKey === 'geo' ? geoFov() : FOV_DEF;
     function geoFov() {
         const v = 2 * Math.asin(R_E / SPACE_CAM.geo.r) * GEO_FIT;
         const h = 2 * Math.atan(Math.tan(v / 2) * W / Math.min(W, H)) / DEG;
@@ -2252,23 +2228,20 @@
         if (ui.t > tEnd()) ui.t = tEnd();
         syncTimeline();
     }
-    $('presetAlbion').addEventListener('click', () => applyPreset('albion'));
-    $('presetMexico').addEventListener('click', () => applyPreset('mexico'));
-    $('presetGulf').addEventListener('click', () => applyPreset('gulf'));
-    $('presetLeo').addEventListener('click', () => applyPreset('leo'));
-    $('presetGeo').addEventListener('click', () => applyPreset('geo'));
-    $('presetCrater').addEventListener('click', () => applyPreset('crater'));
+    document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.loc)));
+    // The map of the orbit views is fetched as soon as one of their buttons is pointed at or reached with Tab
+    document.querySelectorAll(':is(.presets, .intro-locs) button').forEach(b => {
+        if (PRESETS[b.dataset.loc].view === 'ground') return;
+        b.addEventListener('pointerenter', loadMap);
+        b.addEventListener('focus', loadMap);
+    });
 
     // Active only when the position, the Sun and the camera (ground or space) all match the preset
-    const presetOn = (pr, vk) => params.dist === pr.dist && params.bear === pr.bear && params.sunel === pr.sunel &&
-        params.sunaz === pr.sunaz && viewKey === (vk || 'ground');
     function updatePresetButtons() {
-        $('presetAlbion').classList.toggle('active', presetOn(PRESETS.albion));
-        $('presetMexico').classList.toggle('active', presetOn(PRESETS.mexico));
-        $('presetGulf').classList.toggle('active', presetOn(PRESETS.gulf));
-        $('presetLeo').classList.toggle('active', presetOn(PRESETS.leo, 'leo'));
-        $('presetGeo').classList.toggle('active', presetOn(PRESETS.geo, 'geo'));
-        $('presetCrater').classList.toggle('active', presetOn(PRESETS.crater, 'crater'));
+        document.querySelectorAll('.presets button').forEach(b => {
+            const pr = PRESETS[b.dataset.loc];
+            b.classList.toggle('active', viewKey === pr.view && LOC_KEYS.every(k => params[k] === pr[k]));
+        });
     }
 
     // Real time: playback at exactly 1x over the whole timeline; the speed slider is inactive meanwhile
@@ -2288,12 +2261,10 @@
 
     // Reset (the user, 20.12.2026): keeps the location (position, Sun, landscape, ground or orbit camera) and goes back
     // to T-1 min, playing; the rest goes back to its defaults. Before: back to Albion at T-1 min
-    const LOC_KEYS = ['dist', 'bear', 'sunel', 'sunaz'];
     function resetAll() {
         ui.comet = false;
         SLIDERS.forEach(s => { if (!LOC_KEYS.includes(s.id)) setSlider(s.id, s.def); });
-        // field of view: the view's default (high orbit: fitted to the disc, as when the preset is chosen)
-        setSlider('fov', viewKey === 'geo' ? geoFov() : SLIDERS.find(s => s.id === 'fov').def);
+        setSlider('fov', fovDefault());
         setView('site');
         setRealTime(false);
         ramp.active = false;       // Reset switches to log time at once, no ramp from 1x
@@ -2303,6 +2274,7 @@
         onParamsChanged();
         timelineEndChanged();
         snapCamera = true;
+        snapAdaptation(false);     // no long dark period after a reset from the fireball
     }
     $('resetAll').addEventListener('click', resetAll);
 
@@ -2310,9 +2282,18 @@
     function setInfo(open) {
         $('info').classList.toggle('open', open);
         $('info-toggle').classList.toggle('open', open);
+        $('info-toggle').setAttribute('aria-expanded', open);
         if (open) updateModelTable();
     }
-    $('info-toggle').addEventListener('click', () => setInfo(!$('info').classList.contains('open')));
+    const infoOpen = () => $('info').classList.contains('open');
+    $('info-toggle').addEventListener('click', () => setInfo(!infoOpen()));
+    // Enter on the title, too; the panel then takes the focus, so Page Up / Down scroll it (Escape closes it)
+    $('info-toggle').addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || e.repeat) return;
+        e.preventDefault();
+        setInfo(!infoOpen());
+        if (infoOpen()) $('info').focus();
+    });
 
     // ---- Hamburger: show or hide all controls (right column, play strip, info) ----
     function setControls(show) {
@@ -2392,12 +2373,16 @@
     function timeToSlider(t) { return Math.round(10000 * timeToFrac(t)); }
     function sliderToTime(v) { return fracToTime(v / 10000); }
 
-    function buildTicks() {
-        // (the crater view has T+10 min instead of T+1 min: both would touch on its timeline)
-        const ticks = [['T-30 d', T_START], ['T-1 d', -86400], ['T-1 h', -3600], ['T-1 min', -60], ['T-1 s', -1], ['0', 0],
+    // The timeline's marks [label, time], for the ticks and Shift + Left / Right
+    // (the crater view has T+10 min instead of T+1 min: both would touch on its timeline)
+    function timeMarks() {
+        return [['T-30 d', T_START], ['T-1 d', -86400], ['T-1 h', -3600], ['T-1 min', -60], ['T-1 s', -1], ['0', 0],
             ...(viewKey === 'crater' ? [] : [['T+1 min', 60]]), ...(landKey === 'gulf' ? [['T+2.5 h', TSU_T0]] : []),
             ...(viewKey === 'crater' ? [['T+10 min', 600], ['T+1 h', 3600], ['T+6 h', 21600], ['T+1 d', tEnd()]] :
                 viewKey !== 'ground' ? [['T+1 h', 3600], ['T+1 d', 86400], ['T+30 d', tEnd()]] : [['T+' + tEnd() / 3600 + ' h', tEnd()]])];
+    }
+    function buildTicks() {
+        const ticks = timeMarks();
         const host = $('ticks');
         host.innerHTML = '';
         ticks.forEach((tk, i) => {
@@ -2429,6 +2414,7 @@
     tl.addEventListener('input', () => { ui.t = clamp(sliderToTime(Number(tl.value)), T_START, tEnd()); });
     tl.addEventListener('pointerdown', () => { ui.scrubbing = true; });
     window.addEventListener('pointerup', () => { ui.scrubbing = false; });
+    window.addEventListener('pointercancel', () => { ui.scrubbing = false; });   // a touch taken over by the system
 
     function setPlaying(on) {
         ui.playing = on;
@@ -2436,7 +2422,13 @@
         $('play').textContent = on ? 'PAUSE' : 'PLAY';
     }
     $('play').addEventListener('click', () => {
-        if (!ui.playing && ui.t >= tEnd()) ui.t = T_START;
+        // At the end, Play starts again at T-1 min, like Reset (22.12.2026; it was T-30 d, about 44 min before the
+        // impact at the default speed)
+        if (!ui.playing && ui.t >= tEnd()) {
+            ui.t = T_DEFAULT;
+            if (ui.view !== 'free') snapCamera = true;
+            snapAdaptation(false);
+        }
         setPlaying(!ui.playing);
     });
 
@@ -2457,8 +2449,7 @@
         return clamp(Math.round(n * step * 10) / 10, T_START, tEnd());
     }
     function tickJump(t, dir) {
-        const marks = [T_START, -86400, -3600, -60, -1, 0, ...(viewKey === 'crater' ? [] : [60]), ...(landKey === 'gulf' ? [TSU_T0] : []),
-            ...(viewKey === 'crater' ? [600, 3600, 21600] : viewKey !== 'ground' ? [3600, 86400] : []), tEnd()];
+        const marks = timeMarks().map(k => k[1]);
         if (dir > 0) { for (const m of marks) if (m > t + 1e-6) return Math.min(m, tEnd()); return tEnd(); }
         for (let i = marks.length - 1; i >= 0; i--) if (marks[i] < t - 1e-6) return marks[i];
         return T_START;
@@ -2467,10 +2458,15 @@
     // ---- Start pop-up: the page waits, paused, until START (or Space / Enter) or a location button. That first user gesture
     //      is where audio will be unlocked (17.12.2026) ----
     let introOpen = true;
+    // While it is open, the page behind it cannot be reached with Tab, and the pop-up has the focus (START shows no ring)
+    function setBehindIntro(on) { [$('sky'), document.querySelector('.panel'), $('menuToggle')].forEach(el => { el.inert = on; }); }
+    setBehindIntro(true);
+    $('intro').focus();
     function startFromIntro() {
         if (!introOpen) return;
         introOpen = false;
         $('intro').hidden = true;
+        setBehindIntro(false);
         // ensureAudio() goes here once the sound is added
         setPlaying(true);
     }
@@ -2483,9 +2479,6 @@
 
     // Digit keys (the user, 20.12.2026): 0 = Reset, 1 to 6 = the locations in the panel's order. Read from the key's
     // place (e.code), so the top row works on any layout (AZERTY without Shift) and the keypad too; -1 otherwise
-    const LOC_ORDER = ['albion', 'mexico', 'gulf', 'leo', 'geo', ...(CRATER_ON ? ['crater'] : [])];
-    const LOC_BTN = { albion: 'presetAlbion', mexico: 'presetMexico', gulf: 'presetGulf', leo: 'presetLeo', geo: 'presetGeo',
-        crater: 'presetCrater' };
     function digitOf(e) {
         const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code || '');
         return m ? Number(m[1]) : -1;
@@ -2498,13 +2491,13 @@
             // that location, like the pop-up's buttons)
             if (loc) {
                 e.preventDefault();
-                if (!e.repeat) document.querySelector('.intro-locs button[data-loc="' + loc + '"]').click();
+                if (!e.repeat) locButton('.intro-locs', loc).click();
             } else if (isSpace(e) || e.key === 'Enter') {
                 e.preventDefault();
                 if (e.repeat) return;
-                // Enter on a focused location button starts there; otherwise START (Albion)
+                // Enter or Space on a focused location button starts there; otherwise START (Albion)
                 const f = document.activeElement;
-                if (e.key === 'Enter' && f && f.closest && f.closest('.intro-locs')) f.click();
+                if (f && f.closest && f.closest('.intro-locs')) f.click();
                 else startFromIntro();
             }
             return;
@@ -2524,6 +2517,9 @@
                 const sp = $('speed');
                 sp.value = clamp(Number(sp.value) + (e.key === 'ArrowUp' ? 5 : -5), 0, 100);
             }
+        } else if (e.key === 'Escape' && infoOpen()) {
+            setInfo(false);
+            $('info-toggle').focus();
         } else if (!e.repeat && (e.key === 'q' || e.key === 'Q')) {
             $('menuToggle').click();   // show / hide controls, same as the hamburger
         } else if (!e.repeat && (e.key === 'w' || e.key === 'W')) {
@@ -2533,7 +2529,7 @@
             if (!e.repeat) $('resetAll').click();   // Reset, same as the button
         } else if (loc) {
             e.preventDefault();
-            if (!e.repeat) $(LOC_BTN[loc]).click(); // that location, same as the panel's button
+            if (!e.repeat) locButton('.presets', loc).click(); // that location, same as the panel's button
         }
     }, true);
     window.addEventListener('keyup', e => { if (isSpace(e)) e.preventDefault(); }, true);
@@ -2553,6 +2549,24 @@
     function gulfCap(t) {
         const w = smoothstep(TSU_T0 - 1500, TSU_T0 - 300, t) * (1 - smoothstep(TSU_T0 + TSU_N * TSU_P, TSU_T0 + TSU_N * TSU_P + 600, t));
         return Math.pow(10, 3 + w * (Math.log10(TSU_RATE) - 3));
+    }
+    // The eye at the Gulf coast (22.12.2026, the user's choice: no hill, the waves run under the observer): GULF_EYE above
+    // the plain from the start, so that the sea shows on the horizon and the waves from above (artistic licence)
+    const GULF_EYE = 35, GULF_GROUND = 15.4;   // m above the ground there, m above the sea
+    // Before the first crest the view tilts down to the plain and the sea, from T+2 h 05 to 2 h 25 min: 0 to 1, eased over
+    // the playback time (the integral of 1 / gulfCap), so it looks even while playback slows down
+    const TILT_T1 = TSU_T0 - 1500, TILT_T2 = TSU_T0 - 300;
+    let tiltEase = null;           // share of the playback time gone at each step from TILT_T1 to TILT_T2 (made when first needed)
+    function gulfTilt(t) {
+        if (landKey !== 'gulf' || t <= TILT_T1) return 0;
+        if (t >= TILT_T2) return 1;
+        if (!tiltEase) {
+            const n = 240, a = [0];
+            for (let i = 0; i < n; i++) a.push(a[i] + 1 / gulfCap(TILT_T1 + (TILT_T2 - TILT_T1) * (i + 0.5) / n));
+            tiltEase = a.map(v => v / a[n]);
+        }
+        const x = (t - TILT_T1) / (TILT_T2 - TILT_T1) * (tiltEase.length - 1), i = Math.floor(x);
+        return smoothstep(0, 1, tiltEase[i] + (tiltEase[i + 1] - tiltEase[i]) * (x - i));
     }
     function rateCap(t) {
         let c = t > 0 ? Math.min(RATE_CAP_AFTER * Math.pow(Math.max(1, t / T_CAP_RISE), CAP_RISE_POW), RATE_CAP) : RATE_CAP;
@@ -2632,15 +2646,21 @@
 
     function resize() {
         fitTsuTick();
-        DPR = Math.min(window.devicePixelRatio || 1, 2);
-        W = canvas.clientWidth; H = canvas.clientHeight;
+        // High orbit: the field of view follows the window as long as it is still the fitted one (not zoomed)
+        const geoFitted = viewKey === 'geo' && params.fov === geoFov();
+        // Setting a canvas size clears it, even to the same value: only when something changed
+        const dpr = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+        if (w === W && h === H && dpr === DPR) return;
+        DPR = dpr; W = w; H = h;
         canvas.width = Math.round(W * DPR);
         canvas.height = Math.round(H * DPR);
         overlay.width = canvas.width;
         overlay.height = canvas.height;
+        if (geoFitted) setSlider('fov', geoFov());
     }
     window.addEventListener('resize', resize);
-    new ResizeObserver(resize).observe($('sky'));   // the panel lies over the sky, so only the window resizes it
+    new ResizeObserver(resize).observe($('sky'));   // the panel lies over the sky, so only the window resizes it (both
+                                                    // are kept: a change of screen may change the pixel ratio alone)
 
     // Procedural stars, fixed in the inertial frame (no real catalogue: the sky 66 Ma differed)
     function mulberry32(a) {
@@ -2659,8 +2679,7 @@
 
     // Blackbody colour at three wavelengths (um), normalised to luminance 1, slightly desaturated
     function starRGB(T) {
-        const lam = [0.61, 0.55, 0.465];
-        const v = lam.map(l => 1 / (Math.pow(l, 5) * (Math.exp(14388 / (l * T)) - 1)));
+        const v = BB_LAM.map(l => planckRel(l, T));
         const Y = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
         return v.map(x => 0.55 * x / Y + 0.45);
     }
@@ -2686,7 +2705,6 @@
         return out;
     })();
 
-    const lerp = (a, b, f) => a + (b - a) * f;
     const lerp3 = (a, b, f) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)];
     const rgb = (c, a) => 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a === undefined ? 1 : a) + ')';
 
@@ -2797,15 +2815,18 @@
     }
     // The body seen from the space camera: direction, distance, apparent size, magnitude (reflected sunlight, no
     // extinction: the camera is above the atmosphere), and whether Earth hides it
+    // (kept with the state: asked for by the camera, the picture and the readouts of the same frame)
     function bodyFromCam(m, S, sc) {
+        if (S.fromCam && S.fromCam.sc === sc) return S.fromCam;
         const v = sub(S.B, sc.pos), dist = norm(v), dir = scale(v, 1 / dist);
         const toSun = sub(scale(S.sunDir, AU), S.B);
         const phase = angleBetween(toSun, scale(v, -1));
         const phi = Math.max(hgPhi(phase, HG_G), 1e-8);
         const mag = m.H + 5 * Math.log10(norm(toSun) / AU * dist / AU) - 2.5 * Math.log10(phi) -
             2.5 * Math.log10(Math.max(S.sunFrac, UMBRA_RESIDUAL));
-        return { dist, dir, local: toCamLocal(sc, dir), mag, angDiam: 2 * Math.atan(m.radius / dist) / DEG,
-                 hidden: groundHitFrom(sc.pos, dir) < dist };
+        S.fromCam = { sc, dist, dir, local: toCamLocal(sc, dir), mag, angDiam: 2 * Math.atan(m.radius / dist) / DEG,
+                      hidden: groundHitFrom(sc.pos, dir) < dist };
+        return S.fromCam;
     }
     const yawPitchOf = d => ({ yaw: wrap360(Math.atan2(d[0], d[1]) / DEG), pitch: Math.asin(clamp(d[2], -1, 1)) / DEG });
 
@@ -2838,33 +2859,39 @@
             const need = yawPitchOf(top).pitch - (0.5 - 0.12) * vfov;
             t.pitch = Math.min(Math.max(t.pitch, need), 60);
         }
-        if (S.t < 0) tiltForBody(m, S, sc, t);
+        if (S.t < 0) {
+            const bp = yawPitchOf(bodyFromCam(m, S, sc).local);
+            t.pitch = pitchForBody(bp.yaw, bp.pitch, t.yaw, t.pitch, 60);
+        }
         return t;
     }
-    // Before the impact: tilt the view up just enough to keep the body 12 % below the top edge, while it is in the
-    // sky within the width of the view (low orbit; moved out of spaceCameraTarget unchanged, crater step 1)
-    function tiltForBody(m, S, sc, t) {
-        const b = bodyFromCam(m, S, sc), bp = yawPitchOf(b.local);
+    // Before the impact: the pitch that keeps the body (azimuth az, elevation el) 12 % below the top edge of a view
+    // turned to yaw, while it is in the sky within the width of the view; never below pitch nor above max (deg)
+    function pitchForBody(az, el, yaw, pitch, max) {
         const F = (W / 2) / Math.tan(params.fov * DEG / 2);
-        const a = (bp.yaw - t.yaw) * DEG, e = bp.pitch * DEG;
-        const beta = Math.atan2(Math.sin(e), Math.cos(e) * Math.cos(a)) / DEG;
+        const a = (az - yaw) * DEG, e = el * DEG;
+        const beta = Math.atan2(Math.sin(e), Math.cos(e) * Math.cos(a)) / DEG;   // elevation in the view's vertical plane
         const need = beta - Math.atan(0.38 * H / F) / DEG;
-        if (need > t.pitch) {
-            const p = need * DEG;
-            const z = Math.cos(p) * Math.cos(e) * Math.cos(a) + Math.sin(p) * Math.sin(e);
-            if (z > 0 && Math.abs(Math.cos(e) * Math.sin(a) / z * F) < 0.45 * W) t.pitch = Math.min(need, 60);
-        }
+        if (need <= pitch) return pitch;
+        const p = need * DEG;
+        const z = Math.cos(p) * Math.cos(e) * Math.cos(a) + Math.sin(p) * Math.sin(e);
+        return z > 0 && Math.abs(Math.cos(e) * Math.sin(a) / z * F) < 0.45 * W ? Math.min(need, max) : pitch;
     }
 
     let snapCamera = true;
+    // Turns to the target: at once after a snap, else smoothly, and exactly there at the end (then nothing moves any more)
+    function turnCamera(yaw, pitch, dtw) {
+        const dy = wrap180(yaw - cam.yaw), dp = pitch - cam.pitch;
+        if (snapCamera || Math.abs(dy) + Math.abs(dp) < 1e-4) { cam.yaw = yaw; cam.pitch = pitch; snapCamera = false; return; }
+        const k = 1 - Math.exp(-dtw * 5);
+        cam.yaw = wrap360(cam.yaw + dy * k);
+        cam.pitch += dp * k;
+    }
     function updateCamera(S, dtw) {
         if (ui.view === 'free') return;
         if (viewKey !== 'ground') {
             const t = spaceCameraTarget(S);
-            if (snapCamera) { cam.yaw = t.yaw; cam.pitch = t.pitch; snapCamera = false; return; }
-            const k = 1 - Math.exp(-dtw * 5);
-            cam.yaw = wrap360(cam.yaw + wrap180(t.yaw - cam.yaw) * k);
-            cam.pitch += (t.pitch - cam.pitch) * k;
+            turnCamera(t.yaw, t.pitch, dtw);
             return;
         }
         const vfov = 2 * Math.atan(Math.tan(params.fov * DEG / 2) * H / W) / DEG;
@@ -2877,17 +2904,7 @@
             // windows have a small vertical field), then settle back to the low horizon as it falls
             tYaw = model.gz.az;
             tPitch = low;
-            if (S.el > 0) {
-                const a = (S.az - tYaw) * DEG, e = S.el * DEG;
-                const F = (W / 2) / Math.tan(params.fov * DEG / 2);
-                const beta = Math.atan2(Math.sin(e), Math.cos(e) * Math.cos(a)) / DEG;   // body elevation in the view's vertical plane
-                const need = beta - Math.atan(0.38 * H / F) / DEG;
-                if (need > low) {
-                    const p = need * DEG;
-                    const z = Math.cos(p) * Math.cos(e) * Math.cos(a) + Math.sin(p) * Math.sin(e);
-                    if (z > 0 && Math.abs(Math.cos(e) * Math.sin(a) / z * F) < 0.45 * W) tPitch = Math.min(need, 80);
-                }
-            }
+            if (S.el > 0) tPitch = pitchForBody(S.az, S.el, tYaw, low, 80);
         } else if (S.t < 0) {
             tYaw = S.az;
             tPitch = Math.min(88, Math.max(low, S.el - 0.36 * vfov));
@@ -2896,14 +2913,108 @@
             tYaw = model.gz.az;
             const topEl = S.plume ? S.plume.topEl : 0;
             tPitch = clamp(topEl - 0.4 * vfov, low, 0.46 * vfov);
+            // Gulf coast: before the tsunami the view tilts down to the plain and the sea (horizon a third from the top)
+            tPitch += (-0.16 * vfov - tPitch) * gulfTilt(S.t);
         }
-        if (snapCamera) { cam.yaw = tYaw; cam.pitch = tPitch; snapCamera = false; return; }
-        const k = 1 - Math.exp(-dtw * 5);
-        cam.yaw = wrap360(cam.yaw + wrap180(tYaw - cam.yaw) * k);
-        cam.pitch += (tPitch - cam.pitch) * k;
+        turnCamera(tYaw, tPitch, dtw);
+    }
+
+    // Aids drawn on a 2D canvas (hidden with the controls): compass labels under the horizon (y = yH), and a ring round
+    // the body while Auto-track follows it
+    function drawCompass(c, cb, yH, alpha) {
+        if (ui.controlsHidden) return;
+        c.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        c.textAlign = 'center';
+        c.fillStyle = 'rgba(255,255,255,' + alpha + ')';
+        ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].forEach((lab, i) => {
+            const p = project(cb, dirENU(0, i * 45));
+            if (p && p.x > -20 && p.x < W + 20 && yH + 30 < H - 60) c.fillText(lab, p.x, yH + 30);
+        });
+    }
+    function drawReticle(c, S, cb, at, angDiam, alpha) {
+        if (ui.controlsHidden || !at || ui.view !== 'track' || S.phase !== 'approach') return;
+        c.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+        c.lineWidth = 1;
+        c.beginPath(); c.arc(at.x, at.y, Math.max(26, angDiam / 2 * DEG * cb.F + 12), 0, Math.PI * 2); c.stroke();
+    }
+    function drawEntryGlow(x, y, r) {
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, 'rgba(255,250,235,1)');
+        glow.addColorStop(0.25, 'rgba(255,200,120,0.7)');
+        glow.addColorStop(1, 'rgba(255,140,60,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Orbit views without WebGL2 (22.12.2026; before, the ground view was drawn there): the lit globe with its blue
+    // limb, brown where the ejecta have landed, the brighter stars, the body, and the plume as a disc. No map
+    const globe = document.createElement('canvas');
+    function renderSpace2D(S) {
+        const m = model, sc = spaceCam(m), cb = camBasis();
+        const r = fromCamLocal(sc, cb.r), u = fromCamLocal(sc, cb.u), f = fromCamLocal(sc, cb.f);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
+        const th = -OMEGA_E * S.t, c = Math.cos(th), s = Math.sin(th);
+        for (const st of STARS) {
+            if (st.mag > 4.5) continue;
+            const d = st.d, p = project(cb, toCamLocal(sc, [c * d[0] - s * d[1], s * d[0] + c * d[1], d[2]]));
+            if (!p || p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue;
+            ctx.fillStyle = rgb(st.col, clamp((5 - st.mag) / 5, 0.1, 0.8).toFixed(3));
+            ctx.fillRect(p.x - 0.7, p.y - 0.7, 1.4, 1.4);
+        }
+        // The globe, ray by ray at a low resolution, scaled up
+        const w = 320, h = Math.max(1, Math.round(w * H / W)), px = W / w;
+        if (globe.width !== w || globe.height !== h) { globe.width = w; globe.height = h; }
+        const g = globe.getContext('2d'), img = g.createImageData(w, h), D = img.data;
+        const gz = unit(m.P0), front = S.t > 2 ? spaceEjecta(m, S.t).front / R_E : -1;
+        for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) {
+            const x = ((i + 0.5) * px - W / 2) / cb.F, y = (H / 2 - (j + 0.5) * px) / cb.F;
+            const d = unit([f[0] + r[0] * x + u[0] * y, f[1] + r[1] * x + u[1] * y, f[2] + r[2] * x + u[2] * y]);
+            const tc = -dot(sc.pos, d);
+            if (tc <= 0) continue;
+            const q = norm(add(sc.pos, scale(d, tc)));
+            const t = q < R_E ? tc - Math.sqrt((R_E - q) * (R_E + q)) : tc;
+            const n = unit(add(sc.pos, scale(d, t)));
+            const day = smoothstep(-0.12, 0.35, dot(n, S.sunDir));
+            if (q >= R_E) {
+                const a = Math.exp(-(q - R_E) / 20) * day;
+                D[k] = 90; D[k + 1] = 150; D[k + 2] = 235; D[k + 3] = 220 * a;
+                continue;
+            }
+            const rim = Math.pow(1 + dot(n, d), 3) * day;
+            const land = angleBetween(n, gz) < front ? [120, 100, 76] : [34, 74, 132];
+            D[k] = 3 + land[0] * day + 70 * rim; D[k + 1] = 4 + land[1] * day + 90 * rim; D[k + 2] = 8 + land[2] * day + 110 * rim;
+            D[k + 3] = 255;
+        }
+        g.putImageData(img, 0, 0);
+        ctx.drawImage(globe, 0, 0, W, h * px);
+        if (S.t < 0) {
+            const b = bodyFromCam(m, S, sc), p = b.hidden ? null : project(cb, b.local);
+            if (!p) return;
+            const rb = b.angDiam / 2 * DEG * cb.F;
+            if (S.phase === 'entry') drawEntryGlow(p.x, p.y, Math.max(rb * 10, 24));
+            else {
+                ctx.fillStyle = rgb([150, 143, 134], clamp((7 - b.mag) / 6, 0, 1).toFixed(3));
+                ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(rb, 1), 0, Math.PI * 2); ctx.fill();
+            }
+            drawReticle(ctx, S, cb, p, b.angDiam, 0.16);
+        } else if (S.plume.tau > PLUME_TAU_OFF) {
+            const pl = S.plume, v = sub(scale(gz, R_E + pl.zc), sc.pos), p = project(cb, toCamLocal(sc, unit(v)));
+            if (!p) return;
+            const rp = Math.max(3, pl.rh / norm(v) * cb.F), hot = clamp(pl.glow, 0, 1), a = clamp(pl.tau, 0, 1) * 0.85;
+            const col = lerp3([120, 105, 92], [255, 214, 150], hot);
+            const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rp);
+            glow.addColorStop(0, rgb(col, a));
+            glow.addColorStop(0.7, rgb(col, a * 0.8));
+            glow.addColorStop(1, rgb(col, 0));
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(p.x, p.y, rp, 0, Math.PI * 2); ctx.fill();
+        }
     }
 
     function render(S) {
+        if (viewKey !== 'ground') return renderSpace2D(S);
         const m = model;
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         const cb = camBasis();
@@ -2989,13 +3100,7 @@
                 const rPx = S.angDiam / 2 * DEG * cb.F;
                 if (S.phase === 'entry') {
                     drawTrail(cb, S, ctx);
-                    const rr = Math.max(rPx * 2.5, 6);
-                    const glow = ctx.createRadialGradient(bp.x, bp.y, 0, bp.x, bp.y, rr * 4);
-                    glow.addColorStop(0, 'rgba(255,250,235,1)');
-                    glow.addColorStop(0.25, 'rgba(255,200,120,0.7)');
-                    glow.addColorStop(1, 'rgba(255,140,60,0)');
-                    ctx.fillStyle = glow;
-                    ctx.beginPath(); ctx.arc(bp.x, bp.y, rr * 4, 0, Math.PI * 2); ctx.fill();
+                    drawEntryGlow(bp.x, bp.y, Math.max(rPx * 2.5, 6) * 4);
                 } else {
                     const skyBright = clamp((sunEl + 10) / 16, 0, 1);
                     const a = clamp((6.5 - S.mag) / 6, 0, 1) * (1 - 0.6 * skyBright);
@@ -3048,13 +3153,7 @@
         ctx.fill();
 
         // --- Compass labels ---
-        ctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255,255,255,0.28)';
-        if (!ui.controlsHidden) ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].forEach((lab, i) => {
-            const p = project(cb, dirENU(0, i * 45));
-            if (p && p.x > -20 && p.x < W + 20 && yH + 30 < H - 60) ctx.fillText(lab, p.x, yH + 30);
-        });
+        drawCompass(ctx, cb, yH, 0.28);
 
         // --- Impact flash (placeholder) ---
         if (S.t >= 0 && S.t < 6) {
@@ -3064,12 +3163,7 @@
         }
 
         // --- Tracking reticle ---
-        if (!ui.controlsHidden && bodyScreen && ui.view === 'track' && S.phase === 'approach') {
-            const rPx = S.angDiam / 2 * DEG * cb.F;
-            ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-            ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.arc(bodyScreen.x, bodyScreen.y, Math.max(26, rPx + 12), 0, Math.PI * 2); ctx.stroke();
-        }
+        drawReticle(ctx, S, cb, bodyScreen, S.angDiam, 0.16);
     }
 
     function drawTrail(cb, S, c2) {
@@ -3100,7 +3194,6 @@
     const LUM_W = 128, LUM_H = 64;   // log-luminance buffer (mip chain down to 1 x 1)
     const AIRGLOW_L = 5e-5;          // cd/m2 at the zenith
     const NIGHT_BG_L = 6e-5;         // cd/m2, unresolved starlight and zodiacal light
-    const EARTH_P = 0.37;            // geometric albedo of the Earth (earthshine)
     const FX_W = 256, FX_H = 96;     // fireball / plume sky-light LUT (full azimuth)
     const BLOOM_LEVELS = 6;
     const BLOOM_THRESH = 6;          // glare from light above 6 x the adaptation level
@@ -3825,7 +3918,7 @@ float debrisK(vec3 x) {
 }
 // March along d up to the ground or to 8 scale heights (12 trapezoids, denser near the observer); also the depth
 // to sMin. Running sums only: arrays of the nodes (dynamic indexing) slowed the whole sky shader by 2-5 ms
-// uDebEye: the eye's height above the sky's eye (km; Gulf step 4e: 0.04, the eye on the 42 m rise; 0 elsewhere).
+// uDebEye: the eye's height above the sky's eye (km; Gulf: 0.048, the eye 35 m above the plain; 0 elsewhere).
 // With the sky's eye at sea level, rays between its horizon and the true sea horizon met the ground within a few
 // hundred metres, saw little dust and let a bright band of sky through along the sea horizon
 uniform float uDebEye;
@@ -5146,10 +5239,16 @@ void main() {
         src = swapOnce(src, 'const float L_ZTOP = 52.0;        // highest landscape point (terrain + emergent trees), m above sea level',
             'const float L_ZTOP = 130.0;       // highest landscape point (Gulf: hills up to about 90 m + emergent trees), m above sea level');
         src = swapOnce(src, 'const int L_N = 38;               // terrain rings, 4 m to 15 km (beyond the sea horizon at about 13 km)',
-            'const int L_N = ' + LAND_N_G + ';               // terrain rings, 4 m to 30 km (Gulf: sea horizon about 23 km from the eye, 42 m above the sea)');
+            'const int L_N = ' + LAND_N_G + ';               // terrain rings, 4 m to 30 km (Gulf: sea horizon about 27 km from the eye, 50 m above the sea)');
         src = swapOnce(src, 'float ringOf(float r) { return log(r / L_R0) / log(L_Q); }', `float ringOf(float r) { return log(r / L_R0) / log(L_Q); }
 // Gulf coast: the airfall on the ground and the plants (share of the coarse fall down, pale fine-dust film on top)
 uniform vec2 uAir;
+// Far woods (22.12.2026): canopy height by azimuth and distance (log scale), finer than the rings, so that seen from
+// above the patches keep their shapes (from ring to ring they showed as square blocks). Baked once (FS_CANBAKE_G)
+uniform sampler2D uCan;
+const float CAN_R0 = 250.0, CAN_R1 = 30000.0, CAN_MAX = 23.0;   // m (canopyH: at most 22 m high)
+const int CAN_SUB = 8;            // steps between two rings
+float canAt(float azn, float r) { return texture(uCan, vec2(azn / (2.0 * PI), log(r / CAN_R0) / log(CAN_R1 / CAN_R0))).r; }
 vec3 airDust() { return mix(vec3(0.07, 0.075, 0.065), vec3(0.24, 0.23, 0.21), uAir.y); }`);
         src = swapFn(src, 'float coastS(vec2 p) {', `
 // Gulf coast (estimates): the shore runs SW to NE about 1.5 km to the SE (ground zero, at azimuth about 140, lies out
@@ -5168,7 +5267,7 @@ const float TSU_HA = 25.0, TSU_HB = 0.001;   // depth for the bore speed: about 
 // Travel time from the shoreline (s; < 0 offshore, where the crests come earlier) and amplitude share at s.
 // Offshore: the bore runs at sqrt(g (a + b x)) and grows towards the shore as depth^-1/4 (Green's law). Inland:
 // the flood front slows from about 14 m/s; its level drops slowly (1 m per km), so the plain floods nearly level
-// up to the low hills and around the observer's rise
+// under the observer and up to the low hills
 vec2 tsuAt(float s) {
     if (s < 0.0) {
         float hx = TSU_HA - TSU_HB * s;
@@ -5214,12 +5313,10 @@ uniform sampler2D uSeaT;
 vec4 seaAt(float azn, float kf) {
     return uSea.y < 0.5 ? vec4(0.0, -1e4, -1.0, 0.0) : texture(uSeaT, vec2(azn / (2.0 * PI), (kf + 0.5) / float(L_N)));
 }
-// Highest level the water ever reaches at p (m; for the horizon envelope, baked once)
-float seaMaxZ(vec2 p) { return TSU_A * tsuAt(coastS(p)).y; }
-// Ground the flood covered (0-1): wet mud where it has drained. Plants of height H standing at g: swept away once
-// the water has stood over 2 m and 0.6 H deep (they are then mostly under it; below the waterline they are hidden)
+// Ground the flood covered (0-1): wet mud where it has drained. Plants standing at g: all swept away once the water
+// has stood over 1 m deep (22.12.2026, the user: no tree left; below the waterline they are hidden)
 float seaWet(vec4 sea, float g) { return smoothstep(0.2, 1.5, sea.y - g); }
-bool seaGone(vec4 sea, float g, float H) { return sea.y - g > max(2.0, 0.6 * H); }
+bool seaGone(vec4 sea, float g) { return sea.y - g > 1.0; }
 // Low wet hollows on the plain (0-1), where the swamp-cypress-like conifers grow
 float wetG(vec2 p) { return smoothstep(0.62, 0.8, vn2(p / 700.0 + 2.9)) * (1.0 - smoothstep(1800.0, 3500.0, coastS(p))); }`);
         src = swapFn(src, 'float terrainH(vec2 p) {', `
@@ -5230,23 +5327,20 @@ float terrainH(vec2 p) {
         float x = -s;
         return 0.4 - 7.0 * (1.0 - exp(-x / 700.0)) - 0.001 * x;
     }
-    // Beach, then a low coastal plain rising gently inland, low hills from about 3 km (up to about 90 m), the rise
-    // the observer stands on (about 40 m above the sea), a little relief and the wet hollows. The rise is a low
-    // plateau whose seaward edge is a bluff, about 24 m high, falling away from the eye's spot over about 130 m
-    // (step 4b, so that the plain and the flood below can be seen; artistic choice; a rounder brow keeps the ring
-    // march's silhouette steps to about 2 px); the relief is smoothed out near the eye
+    // Beach, then a low coastal plain rising gently inland (about 15 m above the sea at the observer: GULF_GROUND in
+    // JS), low hills from about 3 km (up to about 90 m), a little relief and the wet hollows; the relief is smoothed
+    // out near the eye. The plateau with a bluff the observer stood on (step 4b) was taken out on 22.12.2026
     float base = 0.4 + 0.03 * min(s, 60.0) + 12.0 * (1.0 - exp(-s / 1400.0)) + 0.0035 * s;
     float hills = 48.0 * smoothstep(2500.0, 7500.0, s) * (0.35 + 0.65 * vn2(p / 2600.0 + 4.2));
     vec2 q = p / 180.0;
     float k = 0.5 * vn2(q) + 0.3 * vn2(q * 2.1 + 3.7) + 0.2 * vn2(p / 45.0 + 8.8);
-    float qs = dot(p, G_SEA), qa = dot(p, G_ALONG);
-    float rise = 24.0 * (1.0 - smoothstep(0.0, 130.0, qs)) * smoothstep(-1100.0, -450.0, qs) * exp(-qa * qa / (2.0 * 650.0 * 650.0));
-    float h = base + hills + (4.0 * (k - 0.5) - 2.5 * wetG(p)) * smoothstep(60.0, 400.0, s) * smoothstep(20.0, 200.0, length(p)) + rise;
+    float h = base + hills + (4.0 * (k - 0.5) - 2.5 * wetG(p)) * smoothstep(60.0, 400.0, s) * smoothstep(20.0, 200.0, length(p));
     return s > 150.0 ? max(h, 0.6) : h;
 }`);
-        // Horizon envelope (baked once): the highest level the tsunami reaches counts as ground (step 4)
-        src = swapOnce(src, '        best = max(best, (max(Lk.r, 0.0) + can + 0.87 * r * r / (2.0 * RGM) + 1.0 - zEye) / r);',
-            '        best = max(best, (max(max(Lk.r, 0.0) + can, seaMaxZ(dh * r)) + 0.87 * r * r / (2.0 * RGM) + 1.0 - zEye) / r);');
+        // The eye stands high above the plain (GULF_EYE in JS)
+        src = swapOnce(src, 'const float L_EYE = ' + (EYE_H * 1000).toFixed(1) + ';', 'const float L_EYE = ' + GULF_EYE.toFixed(1) + ';');
+        // Horizon envelope: the woods between the rings too (at most 22 m high)
+        src = swapOnce(src, 'float can = Lk.g > 0.0 ? Lk.g + 3.0 + fl * FLAME_CAN : 0.0;', 'float can = r * L_Q > CAN_R0 ? 26.0 + fl * FLAME_CAN : 0.0;');
         // Airfall only (no flow beyond 800 km): the slope base is far below, the layer stops at the waterline
         src = swapFn(src, 'vec4 depStatic(vec2 p) {', `
 vec4 depStatic(vec2 p) { return vec4(-1000.0, smoothstep(0.0, 15.0, coastS(p)), 0.0, 0.0); }`);
@@ -5259,8 +5353,8 @@ float forestD(vec2 p) {
     float wood = clump * smoothstep(120.0, 500.0, s);
     float inland = smoothstep(2600.0, 4200.0, s) * (0.6 + 0.6 * vn2(p / 500.0 + 6.2));
     float f = max(wood, inland) + 0.6 * wetG(p) * smoothstep(80.0, 300.0, s);
-    // The view to the sea (artistic choice, as the open scrub at Albion): the rise is open and the slope down to
-    // the shore holds only scattered trees; the woodland frames it along the coast to either side and inland
+    // The view to the sea (artistic choice, as the open scrub at Albion): the ground near the eye is open and the plain
+    // down to the shore holds only scattered trees; the woodland frames it along the coast to either side and inland
     float open = max(smoothstep(1400.0, 2300.0, s), max(0.2, smoothstep(1200.0, 2600.0, abs(dot(p, G_ALONG)))));
     return clamp(f * open, 0.0, 1.0) * smoothstep(110.0, 320.0, length(p));
 }`);
@@ -5269,7 +5363,7 @@ float forestD(vec2 p) {
 float scrubD(vec2 p) {
     float s = coastS(p);
     float strand = 1.0 - smoothstep(300.0, 700.0, s);
-    // the view down from the bluff kept open (step 4b): few plants within about 350 m towards the sea
+    // the view to the sea kept open (step 4b): few plants within about 350 m towards the sea
     float qs = dot(p, G_SEA), clear = smoothstep(-10.0, 25.0, qs) * (1.0 - smoothstep(250.0, 450.0, length(p)))
                                      * (1.0 - smoothstep(180.0, 320.0, abs(dot(p, G_ALONG))));
     return max(0.7 * strand, 0.35 + 0.35 * vn2(p / 220.0 + 9.7)) * smoothstep(40.0, 110.0, s) * (1.0 - 0.85 * clear);
@@ -5520,10 +5614,10 @@ vec3 waterShade(vec3 d, vec2 p, float r) {`);
     vec3 cw = Rr * acc * tw + (1.0 - Rr) * mix(vec3(0.018, 0.02, 0.012), vec3(0.04, 0.03, 0.019), fm.y) / PI * gAmb;
     return mix(cw, vec3(0.3, 0.28, 0.24) * (0.85 + 0.3 * fm.y) / PI * lightAt(vec3(0.0, 0.0, 1.0), 1.0, 1.0, 0.0), fm.x);`);
         // The sea: water where the ground lies below the sea level (seaState: the tsunami, step 4). The far canopy is
-        // swept away once mostly under water (seaGone), and shows only above the water before
+        // swept away once the water is over 1 m deep (seaGone), and shows only above the water before
         src = swapOnce(src, "        // Beyond rFl less than 5 % of the flow's glow would show: not marched",
                             `        vec4 sea = seaAt(azn, float(k));
-        if (can > 0.0) can = seaGone(sea, tH, can) ? 0.0 : (sea.x > tH ? max(tH + can - sea.x, 0.0) : can);
+        if (can > 0.0) can = seaGone(sea, tH) ? 0.0 : (sea.x > tH ? max(tH + can - sea.x, 0.0) : can);
         // Beyond rFl less than 5 % of the flow's glow would show: not marched`);
         src = swapOnce(src, '    float sdPrev = -L_EYE, rPrev = 0.0, rHit = 0.0;', `    float sdPrev = -L_EYE, rPrev = 0.0, rHit = 0.0;
     vec4 seaP = seaAt(azn, 0.0);          // sea state at the previous ring (tsunami, step 4b)`);
@@ -5533,10 +5627,57 @@ vec3 waterShade(vec3 d, vec2 p, float r) {`);
         // own distance, so it moves smoothly instead of from ring to ring
         // During the tsunami, water or ground is decided at the hit between the rings from both rings (the flood's
         // edge then follows the ground instead of stepping from ring to ring); gWDepth: water depth there
-        src = swapOnce(src, '        float sd = top + can - zr;', `        float sd = top + can - zr;
+        src = swapOnce(src, '        float a = clamp(sd / (r / uF) + 0.5, 0.0, 1.0);', `        // Far woods, marched between the last ring and this one (see uCan), in front of the ground there
+        // (skipped where the ray passes above the tallest woods, and over the open sea)
+        if (r > CAN_R0 && min(zPrev, zr) < max(gPrev, tH) + CAN_MAX && max(gPrev, tH) > 0.3) {
+            float sdc = -1.0, rc = rPrev, hc = zPrev - max(gPrev, seaP.x);
+            bool end = false;
+            for (int i = 1; i <= CAN_SUB; i++) {
+                float f = float(i) / float(CAN_SUB), ri = mix(rPrev, r, f);
+                if (ri < CAN_R0) continue;
+                float zi = zEye + ri * tanEl - 0.87 * ri * ri / (2.0 * RGM), gi = mix(gPrev, tH, f);
+                if (zi > gi + CAN_MAX) { rc = ri; hc = zi - gi; continue; }
+                vec4 si = mix(seaP, sea, f);
+                float hi = zi - max(gi, si.x);
+                if (hi < 0.0) {
+                    // The ground or the water comes before this step: a last look where the ray meets it (low scrub)
+                    if (hc <= 0.0) break;
+                    end = true;
+                    ri = mix(rc, ri, hc / (hc - hi));
+                    f = (ri - rPrev) / (r - rPrev);
+                    zi = zEye + ri * tanEl - 0.87 * ri * ri / (2.0 * RGM); gi = mix(gPrev, tH, f); si = mix(seaP, sea, f);
+                    if (si.x > gi) break;
+                }
+                float ci = canAt(azn, ri);
+                if (dep) ci = flowAge(dh * ri) > 0.0 ? 0.0 : max(ci - uDep.x, 0.0);
+                if (ci > 0.0 && seaGone(si, gi)) ci = 0.0;
+                float sdi = gi + ci - zi;
+                float ac = smoothstep(0.1, 0.6, ci) * clamp(sdi / (ri / uF) + 0.5, 0.0, 1.0);
+                if (ac > 0.0) {
+                    float rh = sdc < 0.0 && sdi > 0.0 ? mix(rc, ri, -sdc / (sdi - sdc)) : ri;
+                    vec2 pc = dh * rh;
+                    lightEnv(az);
+                    // crowns and clumps, faded where a pixel spans them (fr: its length along the ground); darker down the
+                    // sides of a patch
+                    float fr = rh / uF * max(1.0, rh / max(zEye - gi - ci, 5.0));
+                    float nc = 0.55 * mix(0.5, vn2(pc / 7.0 + 2.2), 1.0 - smoothstep(4.0, 14.0, fr))
+                             + 0.45 * mix(0.5, vn2(pc / 28.0 + 6.4), 1.0 - smoothstep(14.0, 50.0, fr));
+                    vec3 cc = mix(vec3(0.04, 0.06, 0.032), airDust(), 0.35 * uAir.x) * (0.55 + 0.9 * nc)
+                            * mix(1.0, 0.5, clamp((gi + ci - (zEye + rh * tanEl)) / max(0.7 * ci, 1.0), 0.0, 1.0));
+                    cc = cc / PI * lightAt(normalize(vec3(-dh * 0.6, 0.8)), 1.0, 1.0, 0.2);
+                    col += trans * ac * aerial(cc, rh);
+                    trans *= 1.0 - ac;
+                    if (trans < 0.004) return;
+                }
+                if (end) break;
+                sdc = sdi; rc = ri; hc = hi;
+            }
+        }
+        if (r > CAN_R0) { can = 0.0; sd = top - zr; }
         float fH = sdPrev < 0.0 ? clamp(-sdPrev / max(sd - sdPrev, 1e-6), 0.0, 1.0) : 1.0;
         gWDepth = uSea.y > 0.5 ? mix(seaP.x, sea.x, fH) - mix(gPrev, tH, fH) : sea.x - tH;
-        bool wet = uSea.y > 0.5 ? gWDepth > 0.0 : tH < sea.x;`);
+        bool wet = uSea.y > 0.5 ? gWDepth > 0.0 : tH < sea.x;
+        float a = clamp(sd / (r / uF) + 0.5, 0.0, 1.0);`);
         src = swapOnce(src, 'float top = max(tH, 0.0);', `if (uSea.y > 0.5 && k > 0 && seaP.z < 0.0 && sea.z > 0.0 && sea.z - seaP.z < 0.5 * TSU_P && sea.w > 0.0) {
             float rF = mix(rPrev, r, -seaP.z / (sea.z - seaP.z));
             float zF = zEye + rF * tanEl - 0.87 * rF * rF / (2.0 * RGM);
@@ -5555,24 +5696,24 @@ vec3 waterShade(vec3 d, vec2 p, float r) {`);
         float top = max(tH, sea.x);`);
         // During the tsunami the water is hit between the rings, as the ground is (the foam then moves smoothly)
         src = swapOnce(src, '} else if (tH < 0.0) {\n                c = waterShade(d, p, r);', `} else if (wet) {
-                if (uSea.y > 0.5 && sdPrev < 0.0) {
-                    rA = mix(rPrev, r, -sdPrev / max(sd - sdPrev, 1e-6));
+                if (uSea.y > 0.5) {
+                    // (a pixel only partly covered at the last ring keeps that hit: else dotted arcs show on the water)
+                    rA = sdPrev < 0.0 ? mix(rPrev, r, -sdPrev / max(sd - sdPrev, 1e-6)) : (rHit > 0.0 ? rHit : r);
+                    rHit = rA;
                     c = waterShade(d, dh * rA, rA);
                 } else c = waterShade(d, p, r);`);
-        // Near plants and emergent trees: swept away once mostly under water (seaGone), hidden below the waterline
+        // Near plants and emergent trees: swept away once the water is over 1 m deep (seaGone), hidden below the waterline
         src = swapOnce(src, 'if (h < hb || h > hTop + uFlameOn * flameH(shp.y)) continue;', `if (uSea.y > 0.5) {
                     vec4 sp = seaAt(geo.x, ringOf(geo.y));
-                    if (seaGone(sp, geo.z, shp.y)) continue;
+                    if (seaGone(sp, geo.z)) continue;
                     hb = max(hb, sp.x - geo.z);
                 }
                 if (h < hb || h > hTop + uFlameOn * flameH(shp.y)) continue;`);
-        // Plant bands: taller plants and steeper ground than at Albion
+        // Plant bands: taller plants than at Albion (near: 28 m + 1 m of foliage + 4 m of relief, so that level rays from the
+        // eye, 35 m up, skip the near rows) and, far, steeper ground
         src = swapOnce(src, 'if (zrr > Lk.r + (isNear ? 31.0 : 42.0) + uFlameOn * FLAME_MAX) continue;',
-                            'if (zrr > Lk.r + (isNear ? 40.0 : 50.0) + uFlameOn * FLAME_MAX) continue;');
+                            'if (zrr > Lk.r + (isNear ? 33.0 : 50.0) + uFlameOn * FLAME_MAX) continue;');
         // Colours and the airfall on the plants (upper surfaces dusted grey)
-        src = swapOnce(src, 'vec3 albC = vec3(0.035, 0.055, 0.03);', 'vec3 albC = vec3(0.04, 0.06, 0.032);');
-        src = swapOnce(src, 'c = albC / PI * lightAt(n, 1.0, 1.0, 0.2) + em;',
-                            'albC = mix(albC, airDust(), 0.35 * uAir.x);\n                c = albC / PI * lightAt(n, 1.0, 1.0, 0.2) + em;');
         src = swapOnce(src, `                vec3 alb = mat < 0.5 ? vec3(0.12, 0.1, 0.08)
                          : (shp.x < 1.5 ? vec3(0.035, 0.055, 0.03) : (shp.x > 3.5 ? vec3(0.055, 0.065, 0.045) : vec3(0.045, 0.075, 0.03)));`,
                           `                vec3 alb = mat < 0.5 ? (shp.x > 1.5 && shp.x < 3.5 ? vec3(0.11, 0.1, 0.085) : vec3(0.12, 0.1, 0.08))
@@ -5586,7 +5727,21 @@ vec3 waterShade(vec3 d, vec2 p, float r) {`);
     const withGulfGeo = s => { const k = s.split(GLSL_LANDGEO); if (k.length !== 2) throw new Error('Gulf landscape: GLSL_LANDGEO not found once'); return k.join(GLSL_LANDGEO_G); };
     const FS_LAND_G = GLSL_HEAD + '#define LAND_PASS\n' + gulfScene(withGulfGeo(SCENE_SRC));
     const FS_LANDBAKE_G = withGulfGeo(FS_LANDBAKE), FS_LANDDBAKE_G = withGulfGeo(FS_LANDDBAKE);
-    const FS_HORIZON_G = withGulfGeo(FS_HORIZON), FS_HORDEP_G = withGulfGeo(FS_HORDEP);
+    const FS_HORIZON_G = withGulfGeo(FS_HORIZON), FS_HORDEP_G = swapOnce(withGulfGeo(FS_HORDEP),
+        '            bestG = max(bestG, (max(g, 0.0) + cv) / r);', `            // The tsunami's level now; its front can stand between the ring before and this one
+            float zs = max(g, seaAt(azn, float(k)).x) + cv;
+            bestG = max(bestG, max(zs / r, zs * L_Q / r));
+            best = max(best, bestG);`);
+    // Far woods from above (uCan): 4096 x 320 texels, 1.5 % in distance each
+    const CAN_W = 4096, CAN_N = 320;
+    const FS_CANBAKE_G = GLSL_HEAD + GLSL_COMMON + GLSL_LANDGEO_G + `
+out vec4 o;
+void main() {
+    float azn = gl_FragCoord.x / ${CAN_W}.0 * 2.0 * PI, r = CAN_R0 * pow(CAN_R1 / CAN_R0, gl_FragCoord.y / ${CAN_N}.0);
+    vec2 p = r * vec2(sin(azn), cos(azn));
+    o = vec4(terrainH(p) > 0.3 ? canopyH(p) * smoothstep(250.0, 450.0, r) : 0.0, 0.0, 0.0, 1.0);
+}
+`;
     // Tsunami (step 4): the sea state on the rings (seaState: level, highest level of the first crest so far, time
     // since the current crest's front, amplitude share), baked every frame while it is on; SEA_W azimuth texels
     // (about 90 m apart at 30 km: the shoreline's shortest wiggle is about 1.5 km long)
@@ -6886,8 +7041,19 @@ void main() {
         }
         return 6000;
     }
-    // gen / measuredGen / snap: after a layout switch, hold the level until the new view is measured, then jump
-    const adapt = { L: null, measured: null, gen: 0, measuredGen: 0, snap: false, snapWait: 0 };
+    // gen / measuredGen / snap: after a change of location or view, or a jump in time while paused, the level jumps to
+    // the measured one instead of following it. One measurement is not enough: far from the right exposure the HDR
+    // buffer saturates (or goes to zero), so it is measured again at each new level until it no longer changes.
+    // follow: the time slider may still be moving, so measurements made just before the last move are used too
+    const adapt = { L: null, measured: null, gen: 0, measuredGen: 0, usedGen: -1, snap: false, snapWait: 0, snapN: 0,
+        follow: false, guess: false, yaw: 0, pitch: 0 };
+    const SNAP_MAX_N = 8, SNAP_MAX_S = 3;      // at most this many measurements, and this long (s)
+    function snapAdaptation(follow) {
+        adapt.gen++;
+        adapt.snap = true; adapt.snapWait = 0; adapt.snapN = 0;
+        adapt.follow = follow;
+        adapt.guess = !follow;
+    }
     const LA_MIN = 5e-5, LA_MAX = 1e8;      // beyond about 1e6 the eye is blinded; the exposure keeps adapting like a camera
     const TAU_LIGHT = 0.25, TAU_DARK = 4.0;    // s (dark adaptation shortened; in reality minutes)
 
@@ -6901,11 +7067,36 @@ void main() {
         const target = clamp(Math.max(adapt.measured !== null ? adapt.measured : estimateLa(S.sunEl), spaceAdaptFloor(S.t)), LA_MIN, LA_MAX);
         if (adapt.L === null) { adapt.L = target; return; }
         if (adapt.snap) {
+            // New location before the impact: start from the level expected for its Sun when the old one is far off,
+            // so that the first frames are not white or black
+            if (adapt.guess && viewKey === 'ground' && S.t < 0) {
+                const La = estimateLa(S.sunEl);
+                if (Math.abs(Math.log(La / adapt.L)) > Math.log(30)) adapt.L = La;
+            }
+            adapt.guess = false;
+            // The camera may still be turning to its new direction after a jump in time: measure again once it is there
+            if (adapt.follow && Math.abs(wrap180(cam.yaw - adapt.yaw)) + Math.abs(cam.pitch - adapt.pitch) > 0.02) {
+                adapt.gen++; adapt.snapN = 0;
+            }
+            adapt.yaw = cam.yaw; adapt.pitch = cam.pitch;
             adapt.snapWait += dtw;
-            if (adapt.measuredGen === adapt.gen || adapt.snapWait > 0.5) { adapt.L = target; adapt.snap = false; }
+            const now = adapt.measuredGen === adapt.gen;      // measured from what is on screen, at this level
+            if (now || (adapt.follow && adapt.measuredGen > adapt.usedGen)) {
+                const change = Math.abs(Math.log(target / adapt.L));
+                if (change >= 0.03) adapt.L = target;     // already right: not touched
+                adapt.usedGen = adapt.measuredGen;
+                // While following, the first measurement may come from a frame drawn at the level before: never the last
+                if (now) {
+                    adapt.snapN++;
+                    if (change < 0.03 && (!adapt.follow || adapt.snapN > 1) || adapt.snapN >= SNAP_MAX_N) adapt.snap = false;
+                    else adapt.gen++;
+                }
+            }
+            if (adapt.snapWait > SNAP_MAX_S) { adapt.L = target; adapt.snap = false; }
             return;
         }
-        // Paused: follows scrubbing and stepping only, so the brightness does not keep settling
+        // Paused: the level holds, so the brightness does not keep settling (jumps in time: snapAdaptation, in frame());
+        // dtSim is for the test scripts, which step the time by hand
         const dt = Math.max(ui.playing ? dtw : 0, Math.abs(dtSim));
         const k = 1 - Math.exp(-dt / (target > adapt.L ? TAU_LIGHT : TAU_DARK));
         adapt.L = Math.exp(Math.log(adapt.L) + (Math.log(target) - Math.log(adapt.L)) * k);
@@ -6924,6 +7115,9 @@ void main() {
     function initGL() {
         const test = document.createElement('canvas').getContext('webgl2');
         if (!test || !test.getExtension('EXT_color_buffer_float')) return null;
+        // The landscape rings and the map of the orbit views are this wide
+        const maxTex = test.getParameter(test.MAX_TEXTURE_SIZE);
+        if (maxTex < LAND_W) throw new Error('textures limited to ' + maxTex + ' pixels, ' + LAND_W + ' needed');
         const lose = test.getExtension('WEBGL_lose_context');
         if (lose) lose.loseContext();
 
@@ -6986,8 +7180,8 @@ void main() {
         g.pHorDep = program(VS_FULL, FS_HORDEP);
         g.pLandDBake = program(VS_FULL, FS_LANDDBAKE);
         g.pFlowNBake = program(VS_FULL, FS_FLOWNBAKE);
-        g.pSpace = program(VS_FULL, FS_SPACE);
-        g.pPointsSpace = program(VS_POINTS_SPACE, FS_POINTS);
+        // Programs of the orbit views, built when first shown: the ground views do not depend on them
+        g.lazy = (name, vs, fs) => g[name] || (g[name] = g.program(vs, fs));
         g.tex = tex;
         g.fbo = fbo;
         g.program = program;
@@ -7098,47 +7292,64 @@ void main() {
         g.bodyVAO = pointVAO(g.bodyBuf);
         g.bodyData = new Float32Array(7);
 
-        // Map of 66 Ma for the space views (paleomap.js, data URIs): one 8-bit channel, mipmapped, anisotropic where
-        // the browser offers it (the low orbit sees the ground at a grazing angle). Until it loads (or if the file is
-        // missing) the space views draw a plain sea
+        // Map of 66 Ma for the space views (paleomap.js, data URIs; fetched by loadMap): one 8-bit channel, mipmapped,
+        // anisotropic where the browser offers it (the low orbit sees the ground at a grazing angle). Until it is there (or
+        // if it cannot be loaded) the space views draw a plain sea
         g.mapOn = 0;
+        g.gulfBox = [0, 0, 0, 0];
         const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
         // Bound on unit 13 only (used by nothing else), and the active unit restored: a load that ends between two
         // frames must not change what the ground passes have bound
-        function mapTex(src, wrapS, onload) {
-            const t = gl.createTexture();
+        function onUnit13(t, f) {
             const prev = gl.getParameter(gl.ACTIVE_TEXTURE);
             gl.activeTexture(gl.TEXTURE13);
             gl.bindTexture(gl.TEXTURE_2D, t);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([100]));
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            f();
             gl.activeTexture(prev);
-            if (!src) return t;
-            const img = new Image();
-            img.onload = () => {
-                if (gl.isContextLost()) return;
-                const prevU = gl.getParameter(gl.ACTIVE_TEXTURE);
-                gl.activeTexture(gl.TEXTURE13);
-                gl.bindTexture(gl.TEXTURE_2D, t);
-                gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img);
-                gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
-                gl.generateMipmap(gl.TEXTURE_2D);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-                if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-                gl.activeTexture(prevU);
-                onload();
-            };
-            img.src = src;
+        }
+        function emptyMap(wrapS) {
+            const t = gl.createTexture();
+            onUnit13(t, () => {
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([100]));
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            });
             return t;
         }
-        let mapsLeft = 2;
-        const mapLoaded = () => { if (--mapsLeft === 0) g.mapOn = 1; };
-        g.mapTex = mapTex(window.PALEOMAP, gl.REPEAT, mapLoaded);
-        g.gulfTex = mapTex(window.PALEOMAP_GULF, gl.CLAMP_TO_EDGE, mapLoaded);
-        g.gulfBox = window.PALEOMAP_GULF_BOX || [0, 0, 0, 0];
+        function fillMap(t, src, onload) {
+            const img = new Image();
+            img.onerror = () => console.warn('Map of the orbit views: image not readable, plain sea drawn.');
+            img.onload = () => {
+                if (gl.isContextLost()) return;
+                onUnit13(t, () => {
+                    gl.getError();
+                    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+                    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img);
+                    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+                    gl.generateMipmap(gl.TEXTURE_2D);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+                    const err = gl.getError();
+                    if (err) console.warn('Map of the orbit views: upload failed (' + err + '), plain sea drawn.');
+                    else onload();
+                });
+            };
+            img.src = src;
+        }
+        g.mapTex = emptyMap(gl.REPEAT);
+        g.gulfTex = emptyMap(gl.CLAMP_TO_EDGE);
+        g.useMap = () => {
+            let left = 2;
+            const loaded = () => {
+                if (--left > 0) return;
+                g.mapOn = 1;
+                if (viewKey !== 'ground') snapAdaptation(true);     // land is brighter than the plain sea
+            };
+            g.gulfBox = window.PALEOMAP_GULF_BOX;
+            fillMap(g.mapTex, window.PALEOMAP, loaded);
+            fillMap(g.gulfTex, window.PALEOMAP_GULF, loaded);
+        };
         return g;
     }
 
@@ -7279,6 +7490,36 @@ void main() {
     const SUN_RGB_JS = [1.0, 0.98, 0.95].map(x => x / 0.9822);
     const BODY_RGB = [1.0, 0.97, 0.93];
 
+    // Colour of the sunlight on the body: red in Earth's shadow
+    const bodyTint = S => lerp3([1.0, 0.35, 0.15], [1, 1, 1], smoothstep(0, 1, S.sunFrac));
+    // The body as a lit disc (sunlight, earthshine): at the direction local in the camera's frame, toLocal takes an
+    // Earth-fixed direction there; centre and radius in HDR pixels, weight w. The caller sets the blending and the view
+    function drawBodyDisc(P, S, cb, local, toLocal, cx, cy, rD, w, muView, Ws, Hs) {
+        const gl = GLR.gl;
+        const z = scale(local, -1);
+        const x = unit(sub(cb.r, scale(z, dot(cb.r, z))));
+        const y = cross(z, x);
+        const inB = v => { const l = toLocal(v); return [dot(l, x), dot(l, y), dot(l, z)]; };
+        const es = earthshine(S.B, S.sunDir);
+        const A = 1.5 * model.p.alb;
+        const tint = bodyTint(S);
+        const ks = A / Math.PI * Math.max(S.sunFrac, UMBRA_RESIDUAL) * w;
+        const ke = A / Math.PI * es.E * w;
+        gl.uniform2f(P.u('uC'), cx, cy);
+        gl.uniform1f(P.u('uR'), rD);
+        gl.uniform3fv(P.u('uSunB'), inB(S.sunDir));
+        gl.uniform3fv(P.u('uEarthB'), inB(es.dir));
+        gl.uniform3fv(P.u('uKsun'), [0, 1, 2].map(i => ks * tint[i] * SUN_RGB_JS[i] * BODY_RGB[i]));
+        gl.uniform3fv(P.u('uKearth'), [0.8, 0.9, 1.0].map((c, i) => ke * c * BODY_RGB[i]));
+        gl.uniform1f(P.u('uMuView'), muView);
+        const ext = rD + 3;
+        const x0 = Math.max(0, Math.floor(cx - ext)), y0 = Math.max(0, Math.floor(cy - ext));
+        const x1 = Math.min(Ws, Math.ceil(cx + ext)), y1 = Math.min(Hs, Math.ceil(cy + ext));
+        if (x1 <= x0 || y1 <= y0) return;
+        gl.scissor(x0, y0, x1 - x0, y1 - y0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
     // Scene uniforms of the entry fireball, trail, plume, ejecta curtain and debris fall
     function setEffectUniforms(P, S, invLa, fxOn, srcI) {
         const gl = GLR.gl, m = model, fx = m.fx;
@@ -7332,7 +7573,7 @@ void main() {
         gl.uniform3f(P.u('uSkyDim'), SD.skyK, SD.deck, SD.glow);
         gl.uniform3fv(P.u('uFogSun'), SD.fogSun.map(c => c * invLa));
         const D = S.debris;
-        gl.uniform1f(P.u('uDebEye'), landKey === 'gulf' ? 0.04 : 0);     // Gulf step 4e
+        gl.uniform1f(P.u('uDebEye'), landKey === 'gulf' ? (GULF_GROUND + GULF_EYE) * 1e-3 - EYE_H : 0);     // Gulf step 4e
         if (D) gl.uniform4f(P.u('uDebris'), D.k, D.H, D.xIn, D.xOut);
         else gl.uniform4f(P.u('uDebris'), 0, 2, 0, 1);
         depUniforms(P, S, invLa);
@@ -7390,14 +7631,16 @@ void main() {
         const L = {
             pLand: g.program(VS_FULL, FS_LAND_G), pHor: g.program(VS_FULL, FS_HORIZON_G),
             pLandBake: g.program(VS_FULL, FS_LANDBAKE_G), pLandDBake: g.program(VS_FULL, FS_LANDDBAKE_G),
-            pHorDep: g.program(VS_FULL, FS_HORDEP_G), pSeaBake: g.program(VS_FULL, FS_SEABAKE_G)
+            pHorDep: g.program(VS_FULL, FS_HORDEP_G), pSeaBake: g.program(VS_FULL, FS_SEABAKE_G),
+            pCanBake: g.program(VS_FULL, FS_CANBAKE_G)
         };
         const ring = () => { const t = g.tex(LAND_W, LAND_N_G, 1, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); return t; };
         const hor = () => { const t = g.tex(HOR_W, 1, 1, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; };
         L.landTex = ring(); L.landDTex = ring(); L.horTex = hor(); L.horFireTex = hor();
+        L.canTex = g.tex(CAN_W, CAN_N, 1, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
         L.seaTex = g.tex(SEA_W, LAND_N_G, 1, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
         L.seaFBO = g.fbo(L.seaTex);
-        const fb = [L.landTex, L.landDTex, L.horTex, L.horFireTex].map(t => g.fbo(t));
+        const fb = [L.landTex, L.landDTex, L.horTex, L.horFireTex, L.canTex].map(t => g.fbo(t));
         gl.bindVertexArray(g.vaoEmpty);
         gl.disable(gl.BLEND);
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb[0]);
@@ -7406,6 +7649,10 @@ void main() {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb[1]);
         gl.useProgram(L.pLandDBake.p);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb[4]);
+        gl.viewport(0, 0, CAN_W, CAN_N);
+        gl.useProgram(L.pCanBake.p);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         // Horizon envelopes, without and with the flames (as for Albion in initGL)
         gl.activeTexture(gl.TEXTURE7);
@@ -7488,7 +7735,7 @@ void main() {
         gl.viewport(0, 0, Ws, Hs);
         gl.clearColor(0, 0, 0, 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        let P = viewKey === 'crater' ? (g.pCrater || (g.pCrater = g.program(VS_FULL, FS_CRATER))) : g.pSpace;
+        let P = viewKey === 'crater' ? g.lazy('pCrater', VS_FULL, FS_CRATER) : g.lazy('pSpace', VS_FULL, FS_SPACE);
         gl.useProgram(P.p);
         gl.uniform1i(P.u('uTrans'), 0);
         gl.uniform1i(P.u('uMS'), 1);
@@ -7576,16 +7823,6 @@ void main() {
                 discW = smoothstep(1.0, 3.0, rPx);
                 if (discW > 0) {
                     const cx = bp.x * DPR * sx, cy = (H - bp.y) * DPR * sy, rD = rPx * DPR * sx;
-                    const z = scale(b.local, -1);
-                    const x = unit(sub(cb.r, scale(z, dot(cb.r, z))));
-                    const y = cross(z, x);
-                    const inB = v => { const l = toCamLocal(sc, v); return [dot(l, x), dot(l, y), dot(l, z)]; };
-                    const es = earthshine(S.B, S.sunDir);
-                    const A = 1.5 * m.p.alb;
-                    const fs = smoothstep(0, 1, S.sunFrac);
-                    const tint = lerp3([1.0, 0.35, 0.15], [1, 1, 1], fs);
-                    const ks = A / Math.PI * Math.max(S.sunFrac, UMBRA_RESIDUAL) * discW;
-                    const ke = A / Math.PI * es.E * discW;
                     gl.enable(gl.BLEND);
                     gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
                     gl.enable(gl.SCISSOR_TEST);
@@ -7596,17 +7833,7 @@ void main() {
                     gl.uniform1f(P.u('uF'), Fs);
                     gl.uniform1f(P.u('uPreExp'), preExp);
                     gl.uniform1f(P.u('uNoExt'), 1);
-                    gl.uniform2f(P.u('uC'), cx, cy);
-                    gl.uniform1f(P.u('uR'), rD);
-                    gl.uniform3fv(P.u('uSunB'), inB(S.sunDir));
-                    gl.uniform3fv(P.u('uEarthB'), inB(es.dir));
-                    gl.uniform3fv(P.u('uKsun'), [0, 1, 2].map(i => ks * tint[i] * SUN_RGB_JS[i] * BODY_RGB[i]));
-                    gl.uniform3fv(P.u('uKearth'), [0.8, 0.9, 1.0].map((c, i) => ke * c * BODY_RGB[i]));
-                    gl.uniform1f(P.u('uMuView'), 1);
-                    const ext = rD + 3;
-                    const x0 = Math.max(0, Math.floor(cx - ext)), y0 = Math.max(0, Math.floor(cy - ext));
-                    const x1 = Math.min(Ws, Math.ceil(cx + ext)), y1 = Math.min(Hs, Math.ceil(cy + ext));
-                    if (x1 > x0 && y1 > y0) { gl.scissor(x0, y0, x1 - x0, y1 - y0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+                    drawBodyDisc(P, S, cb, b.local, v => toCamLocal(sc, v), cx, cy, rD, discW, 1, Ws, Hs);
                     gl.uniform1f(P.u('uNoExt'), 0);
                     gl.disable(gl.SCISSOR_TEST);
                     gl.disable(gl.BLEND);
@@ -7620,7 +7847,7 @@ void main() {
         // Stars and the unresolved body, perceptual, additive on the display
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE);
-        P = g.pPointsSpace;
+        P = g.lazy('pPointsSpace', VS_POINTS_SPACE, FS_POINTS);
         gl.useProgram(P.p);
         gl.uniform1i(P.u('uHDR'), 3);
         gl.uniformMatrix3fv(P.u('uEFtoCam'), false, mGL([r, u, f]));
@@ -7641,8 +7868,7 @@ void main() {
         gl.drawArrays(gl.POINTS, 0, STARS.length);
         // Unresolved body (in front of whatever lies behind it, unless Earth hides it)
         if (b && !b.hidden && !S.fire && discW < 1) {
-            const fs = smoothstep(0, 1, S.sunFrac);
-            const tint = lerp3([1.0, 0.35, 0.15], [1, 1, 1], fs);
+            const tint = bodyTint(S);
             g.bodyData.set([b.dir[0], b.dir[1], b.dir[2], b.mag, tint[0] * BODY_RGB[0], tint[1] * BODY_RGB[1], tint[2] * BODY_RGB[2]]);
             gl.bindBuffer(gl.ARRAY_BUFFER, g.bodyBuf);
             gl.bufferSubData(gl.ARRAY_BUFFER, 0, g.bodyData);
@@ -7714,10 +7940,32 @@ void main() {
         }
         gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, g.fxTex);
 
-        // Horizon envelope with the deposit (idea 8, step 1), every frame while there is one
+        // Tsunami at the Gulf (step 4): the sea state on the rings, every frame while it is on
+        const seaOn = LS !== g && S.t > TSU_T0 - TSU_PRE ? 1 : 0;
+        // Gulf: the far woods, and the tsunami (step 4): time since the first crest reached the shoreline, on
+        // from TSU_PRE before (the bore then enters the outer rings)
+        const gulfUniforms = P => {
+            gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D, LS.canTex);
+            gl.uniform1i(P.u('uCan'), 11);
+            gl.uniform4f(P.u('uSea'), S.t - TSU_T0, seaOn, 0, 0);
+            gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_2D, LS.seaTex);
+            gl.uniform1i(P.u('uSeaT'), 10);
+        };
+        if (seaOn) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, LS.seaFBO);
+            gl.viewport(0, 0, SEA_W, LAND_N_G);
+            gl.disable(gl.BLEND);
+            P = LS.pSeaBake;
+            gl.useProgram(P.p);
+            gl.uniform4f(P.u('uSea'), S.t - TSU_T0, 1, 0, 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        // Horizon envelope with the deposit (idea 8, step 1), every frame while there is one (Gulf: also with the
+        // tsunami's level now)
         const horS = flamesOn(S) ? LS.horFireTex : LS.horTex;
         let horNow = horS;
-        if (S.dep) {
+        if (S.dep || seaOn) {
             gl.bindFramebuffer(gl.FRAMEBUFFER, g.horDepFBO);
             gl.viewport(0, 0, HOR_W, 1);
             gl.disable(gl.BLEND);
@@ -7730,20 +7978,9 @@ void main() {
             gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, LS.landDTex);
             gl.uniform1i(P.u('uLandD'), 8);
             depUniforms(P, S);
+            if (LS !== g) gulfUniforms(P);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             horNow = g.horDepTex;
-        }
-
-        // Tsunami at the Gulf (step 4): the sea state on the rings, every frame while it is on
-        const seaOn = LS !== g && S.t > TSU_T0 - TSU_PRE ? 1 : 0;
-        if (seaOn) {
-            gl.bindFramebuffer(gl.FRAMEBUFFER, LS.seaFBO);
-            gl.viewport(0, 0, SEA_W, LAND_N_G);
-            gl.disable(gl.BLEND);
-            P = LS.pSeaBake;
-            gl.useProgram(P.p);
-            gl.uniform4f(P.u('uSea'), S.t - TSU_T0, 1, 0, 0);
-            gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
 
         // 2. Scene (HDR): landscape pass, then the sky behind it (skipped where the landscape covers the pixel)
@@ -7786,11 +8023,7 @@ void main() {
             // Gulf: the tsunami and the airfall on the ground and the plants (share of the coarse fall
             // down beyond 800 km, and the pale film of fine dust on top as it ends)
             const fx = m.fx, dp = S.dep, air = dp && fx.dist > DEP_NEAR[1] ? Math.min(1, dp.Dp / (DEP_FLOW_M * fx.s3)) : 0;
-            // tsunami (step 4): time since the first crest reached the shoreline, on from TSU_PRE before (the bore
-            // then enters the outer rings)
-            gl.uniform4f(P.u('uSea'), S.t - TSU_T0, seaOn, 0, 0);
-            gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_2D, LS.seaTex);
-            gl.uniform1i(P.u('uSeaT'), 10);
+            gulfUniforms(P);
             gl.activeTexture(gl.TEXTURE0);
             gl.uniform2f(P.u('uAir'), air, smoothstep(0.55, 0.95, air));
         }
@@ -7853,43 +8086,16 @@ void main() {
         gl.uniform2f(P.u('uCenter'), Ws / 2, Hs / 2);
         gl.uniform1f(P.u('uF'), Fs);
         gl.uniform1f(P.u('uPreExp'), preExp);
-        const drawQuad = (cx, cy, ext) => {
-            const x0 = Math.max(0, Math.floor(cx - ext)), y0 = Math.max(0, Math.floor(cy - ext));
-            const x1 = Math.min(Ws, Math.ceil(cx + ext)), y1 = Math.min(Hs, Math.ceil(cy + ext));
-            if (x1 <= x0 || y1 <= y0) return;
-            gl.scissor(x0, y0, x1 - x0, y1 - y0);
-            gl.drawArrays(gl.TRIANGLES, 0, 3);
-        };
-
-        let bodyPx = null, discW = 0, occ = null;
+        let discW = 0, occ = null;
         if (S.t < 0 && S.visible) {
             const bp = project(cb, dirENU(S.el, S.az));
             if (bp) {
-                bodyPx = { x: bp.x * DPR * sx, y: (H - bp.y) * DPR * sy };
                 const rPx = S.angDiam / 2 * DEG * cb.F;
                 const rD = rPx * DPR * sx;
                 discW = smoothstep(1.0, 3.0, rPx);
                 if (discW > 0) {
-                    const z = scale(dirENU(S.el, S.az), -1);
-                    const x = unit(sub(cb.r, scale(z, dot(cb.r, z))));
-                    const y = cross(z, x);
-                    const inB = v => [dot(v, x), dot(v, y), dot(v, z)];
-                    const sunB = inB(toENU(m, S.sunDir));
-                    const es = earthshine(S.B, S.sunDir);
-                    const earthB = inB(toENU(m, es.dir));
-                    const A = 1.5 * m.p.alb;
-                    const f = smoothstep(0, 1, S.sunFrac);
-                    const tint = lerp3([1.0, 0.35, 0.15], [1, 1, 1], f);
-                    const ks = A / Math.PI * Math.max(S.sunFrac, UMBRA_RESIDUAL) * discW;
-                    const ke = A / Math.PI * es.E * discW;
-                    gl.uniform2f(P.u('uC'), bodyPx.x, bodyPx.y);
-                    gl.uniform1f(P.u('uR'), rD);
-                    gl.uniform3fv(P.u('uSunB'), sunB);
-                    gl.uniform3fv(P.u('uEarthB'), earthB);
-                    gl.uniform3fv(P.u('uKsun'), [0, 1, 2].map(i => ks * tint[i] * SUN_RGB_JS[i] * BODY_RGB[i]));
-                    gl.uniform3fv(P.u('uKearth'), [0.8, 0.9, 1.0].map((c, i) => ke * c * BODY_RGB[i]));
-                    gl.uniform1f(P.u('uMuView'), Math.sin(S.el * DEG));
-                    drawQuad(bodyPx.x, bodyPx.y, rD + 3);
+                    drawBodyDisc(P, S, cb, dirENU(S.el, S.az), v => toENU(m, v), bp.x * DPR * sx, (H - bp.y) * DPR * sy, rD, discW,
+                        Math.sin(S.el * DEG), Ws, Hs);
                     occ = { dir: dirENU(S.el, S.az), cos: Math.cos(S.angDiam / 2 * DEG) };
                 }
             }
@@ -7930,8 +8136,7 @@ void main() {
         // Unresolved body (reflected sunlight, magnitude before extinction; the shader adds extinction)
         if (S.t < 0 && S.visible && S.phase === 'approach' && discW < 1) {
             const dT = dirENU(S.elTrue, S.az);
-            const f = smoothstep(0, 1, S.sunFrac);
-            const tint = lerp3([1.0, 0.35, 0.15], [1, 1, 1], f);
+            const tint = bodyTint(S);
             g.bodyData.set([dT[0], dT[1], dT[2], S.magNoExt, tint[0] * BODY_RGB[0], tint[1] * BODY_RGB[1], tint[2] * BODY_RGB[2]]);
             gl.bindBuffer(gl.ARRAY_BUFFER, g.bodyBuf);
             gl.bufferSubData(gl.ARRAY_BUFFER, 0, g.bodyData);
@@ -7953,51 +8158,67 @@ void main() {
         const cb = camBasis();
         if (viewKey !== 'ground') {
             // Space views: no compass on a horizon; the tracking reticle only
-            if (S.t < 0 && !ui.controlsHidden && ui.view === 'track' && S.phase === 'approach') {
+            if (S.t < 0) {
                 const b = bodyFromCam(model, S, spaceCam(model));
-                const bp = b.hidden ? null : project(cb, b.local);
-                if (bp) {
-                    const rPx = b.angDiam / 2 * DEG * cb.F;
-                    octx.strokeStyle = 'rgba(255,255,255,0.14)';
-                    octx.lineWidth = 1;
-                    octx.beginPath(); octx.arc(bp.x, bp.y, Math.max(26, rPx + 12), 0, Math.PI * 2); octx.stroke();
-                }
+                drawReticle(octx, S, cb, b.hidden ? null : project(cb, b.local), b.angDiam, 0.14);
             }
             return;
         }
         const yH = cb.cy + cb.F * Math.tan(cb.pitch * DEG);
-        octx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-        octx.textAlign = 'center';
-        octx.fillStyle = 'rgba(255,255,255,0.3)';
-        if (!ui.controlsHidden) ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].forEach((lab, i) => {
-            const p = project(cb, dirENU(0, i * 45));
-            if (p && p.x > -20 && p.x < W + 20 && yH + 30 < H - 60) octx.fillText(lab, p.x, yH + 30);
-        });
-        if (S.t < 0 && S.visible) {
-            const bp = project(cb, dirENU(S.el, S.az));
-            if (!ui.controlsHidden && bp && ui.view === 'track' && S.phase === 'approach') {
-                const rPx = S.angDiam / 2 * DEG * cb.F;
-                octx.strokeStyle = 'rgba(255,255,255,0.14)';
-                octx.lineWidth = 1;
-                octx.beginPath(); octx.arc(bp.x, bp.y, Math.max(26, rPx + 12), 0, Math.PI * 2); octx.stroke();
-            }
-        }
+        drawCompass(octx, cb, yH, 0.3);
+        if (S.t < 0 && S.visible) drawReticle(octx, S, cb, project(cb, dirENU(S.el, S.az)), S.angDiam, 0.14);
     }
 
-    let GLR = null;
+    let GLR = null, noGL = 'this browser lacks WebGL2 with float render targets';
+    let skyBound = false;          // the pointer listeners are on the canvas (bindSky)
     try {
         GLR = initGL();
+        if (!GLR) use2D(noGL);
     } catch (err) {
-        console.warn('WebGL2 renderer failed, using the 2D placeholder sky:', err);
+        use2D(/^textures limited/.test(err.message) ? 'this device has ' + err.message : 'its WebGL2 programs could not be built here', err);
+    }
+    // The simplified 2D view, when WebGL2 cannot be used: on a new canvas, as one canvas has one kind of context only
+    function use2D(why, err) {
         GLR = null;
+        noGL = why;
+        console.warn('Using the simplified 2D view: ' + why + '.', err || '');
         const fresh = canvas.cloneNode(false);
         canvas.replaceWith(fresh);
         canvas = fresh;
-    }
-    if (!GLR) {
         ctx = canvas.getContext('2d');
-        console.warn('WebGL2 with float render targets not available: using the 2D placeholder sky.');
+        if (skyBound) bindSky();
     }
+    // Drawing failed (a shader this device does not take): the location is switched off, back to Albion; if Albion itself
+    // fails, the 2D view. Without this the page would stop with no message
+    let locNote = '';
+    const drawnAs = key => PRESETS[key].view === 'ground' ? PRESETS[key].land : PRESETS[key].view === 'crater' ? 'crater' : 'orbit';
+    function drawFailed(err) {
+        const now = viewKey === 'ground' ? landKey : viewKey === 'crater' ? 'crater' : 'orbit';
+        if (now === 'albion') { use2D('drawing failed on this device', err); return; }
+        const off = LOC_ORDER.filter(k => drawnAs(k) === now);
+        locNote = 'Not available on this device: ' + off.map(k => PRESETS[k].name).join(', ');
+        console.warn(locNote, err);
+        for (const k of off) for (const box of ['.presets', '.intro-locs']) {
+            const b = locButton(box, k);
+            b.disabled = true;
+            b.title = 'Not available on this device';
+        }
+        applyPreset('albion');
+    }
+    // The map of the orbit views (paleomap.js, 1 MB) is loaded the first time one of them is wanted (22.12.2026)
+    let mapAsked = false;
+    function loadMap() {
+        if (mapAsked || !GLR) return;
+        mapAsked = true;
+        const use = () => { if (GLR && window.PALEOMAP) GLR.useMap(); };
+        if (window.PALEOMAP) { use(); return; }
+        const s = document.createElement('script');
+        s.src = 'paleomap.js';
+        s.onload = use;
+        s.onerror = () => { mapAsked = false; s.remove(); console.warn('paleomap.js could not be loaded: plain sea drawn, tried again at the next orbit view.'); };
+        document.head.appendChild(s);
+    }
+    if (window.PALEOMAP) loadMap();     // already there: put in by the test scripts (dev/)
     // Lost WebGL context (GPU reset, long sleep; audit M2, 16.11.2026): stop rendering, say so in the HUD, and
     // reload the page once the browser restores the context (the time and the slider values are not kept)
     let glLost = false;
@@ -8020,15 +8241,21 @@ void main() {
     const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
     let lastNotices = '';
 
+    const lightNote = S => ['Light', S.sunFrac >= 0.999 ? 'Body sunlit, outside Earth\'s shadow'
+        : S.sunFrac > 0 ? 'Body in Earth\'s penumbra (' + Math.round(S.sunFrac * 100) + ' % of the Sun visible)'
+        : 'Body in Earth\'s umbra (only refracted light)'];
+    const entryNote = S => ['Entry', 'Atmospheric entry at ' + S.speed.toFixed(1) + ' km/s, ' + fmtKm(S.alt) + ' up, impact in ' +
+        (-S.t).toFixed(1) + ' s'];
+
     function updateHUD(S) {
         const m = model;
         setText(hud.phase, 'Phase - ' + S.phase);
         setText(hud.t, fmtT(S.t));
         const space = viewKey !== 'ground' ? spaceCam(m) : null;
         if (space) {
-            // Space views: distance from the camera (to the body, then to ground zero)
+            // Space views: distance from the camera (to the body, then to ground zero); no altitude once the plume has faded
             setText(hud.dist, fmtKm(S.t < 0 ? bodyFromCam(m, S, space).dist : norm(sub(m.P0, space.pos))));
-            setText(hud.alt, fmtKm(S.t < 0 ? S.alt : S.plume.zc + S.plume.rv));
+            setText(hud.alt, S.t < 0 ? fmtKm(S.alt) : S.plume.tau > PLUME_TAU_OFF ? fmtKm(S.plume.zc + S.plume.rv) : '-');
         } else if (S.t < 0) {
             setText(hud.dist, fmtKm(S.slant));
             setText(hud.alt, fmtKm(S.alt));
@@ -8036,7 +8263,7 @@ void main() {
             // Impact and aftermath: ground zero distance, plume top (top-right readouts removed 12.11.2026)
             const pl = S.plume;
             setText(hud.dist, fmtKm(m.p.dist));
-            setText(hud.alt, space && !(pl.tau > PLUME_TAU_OFF) ? '-' : fmtKm(pl.zc + pl.rv));
+            setText(hud.alt, fmtKm(pl.zc + pl.rv));
         }
 
         const notes = [];
@@ -8064,12 +8291,10 @@ void main() {
             }
             if (viewKey === 'crater') notes.push(['Light', 'Licence: an even fill light shows the ground; at dusk, in reality, only the fireball, the plume and the melt light it']);
             if (S.t < 0 && S.phase === 'approach') {
-                if (S.sunFrac >= 0.999) notes.push(['Light', 'Body sunlit, outside Earth\'s shadow']);
-                else if (S.sunFrac > 0) notes.push(['Light', 'Body in Earth\'s penumbra (' + Math.round(S.sunFrac * 100) + ' % of the Sun visible)']);
-                else notes.push(['Light', 'Body in Earth\'s umbra (only refracted light)']);
+                notes.push(lightNote(S));
                 if (bodyFromCam(m, S, space).hidden) notes.push(['Sky', 'Body behind the Earth']);
             } else if (S.t < 0) {
-                notes.push(['Entry', 'Atmospheric entry at ' + S.speed.toFixed(1) + ' km/s, ' + fmtKm(S.alt) + ' up, impact in ' + (-S.t).toFixed(1) + ' s']);
+                notes.push(entryNote(S));
             } else if (S.plume && S.plume.tau > PLUME_TAU_OFF) {
                 // Step 2: the plume seen from space
                 const pl = S.plume, top = add(m.P0, scale(unit(m.P0), pl.zc + pl.rv));
@@ -8099,13 +8324,11 @@ void main() {
             }
         } else if (S.t < 0) {
             if (S.phase === 'approach') {
-                if (S.sunFrac >= 0.999) notes.push(['Light', 'Body sunlit, outside Earth\'s shadow']);
-                else if (S.sunFrac > 0) notes.push(['Light', 'Body in Earth\'s penumbra (' + Math.round(S.sunFrac * 100) + ' % of the Sun visible)']);
-                else notes.push(['Light', 'Body in Earth\'s umbra (only refracted light)']);
+                notes.push(lightNote(S));
                 const mLim = GLR && adapt.L ? Math.min(7, limitingMag(adapt.L)) : 6;
                 if (S.visible && S.mag > mLim) notes.push(['Eye', 'Fainter than the naked-eye limit for this sky (about mag ' + mLim.toFixed(1) + ')']);
             } else {
-                notes.push(['Entry', 'Atmospheric entry at ' + S.speed.toFixed(1) + ' km/s, ' + fmtKm(S.alt) + ' up, impact in ' + (-S.t).toFixed(1) + ' s']);
+                notes.push(entryNote(S));
                 if (S.fire && S.fire.eps > 0.01) {
                     const ratio = Math.pow(10, -0.4 * (S.fireMag - V_SUN));
                     notes.push(['Shock', 'Shock layer ' + fmtGroup(m.p.temp) + ' K, about ' + Math.round(2 * fx.Rshock) + ' km across' +
@@ -8119,9 +8342,10 @@ void main() {
         if (Math.abs(m.sunDec) > MAX_DEC) notes.push(['Sun', 'Declination ' + m.sunDec.toFixed(1) + ' deg is impossible (max 23.4 deg): change Sun elevation or azimuth']);
         if (m.velClamped) notes.push(['Speed', 'Below escape speed: ' + V_MIN_MODEL + ' km/s used (minimum for a body from space)']);
         if (ui.comet) notes.push(['Comet', 'Hypothetical: ruthenium isotopes indicate an asteroid']);
-        if (!GLR) notes.push(['Display', 'Simplified 2D sky: this browser lacks WebGL2 with float render targets']);
+        if (locNote) notes.push(['Location', locNote]);
+        if (!GLR) notes.push(['Display', 'Simplified 2D view: ' + noGL]);
         else if (glLost) notes.push(['Display', 'Graphics context lost - waiting to restore']);
-        const html = notes.map(n => '<div><span class="k">' + n[0] + '</span>' + n[1] + '</div>').join('');
+        const html = notes.map(n => '<div' + (n[0] === 'Location' || n[0] === 'Display' ? ' class="device"' : '') + '><span class="k">' + n[0] + '</span>' + n[1] + '</div>').join('');
         if (html !== lastNotices) { hud.notices.innerHTML = html; lastNotices = html; }
 
         setText($('speedValue'), fmtRate(currentRate(S.t)));
@@ -8134,8 +8358,9 @@ void main() {
         return fmtGroup(Math.round(x / p) * p);
     }
     function fmtDur(s) {
-        const a = Math.abs(s);
-        if (a < 60) return Math.round(a) + ' s';
+        let a = Math.abs(s);
+        if (a < 60) a = Math.round(a);     // 59.7 s reads 1:00 min, not 60 s
+        if (a < 60) return a + ' s';
         if (a < 3600) { const mi = Math.floor(a / 60), se = Math.floor(a - 60 * mi); return mi + ':' + String(se).padStart(2, '0') + ' min'; }
         const h = Math.floor(a / 3600), mi = Math.floor((a - 3600 * h) / 60);
         return h + ' h ' + String(mi).padStart(2, '0') + ' min';
@@ -8182,35 +8407,65 @@ void main() {
     }
 
     // =====================================================================
-    // Interaction: drag to look, wheel to zoom (the play strip stays visible)
+    // Interaction: drag to look, wheel or two fingers to zoom (the play strip stays visible)
     // =====================================================================
-    let drag = null;
-    canvas.addEventListener('pointerdown', e => {
-        drag = { x: e.clientX, y: e.clientY };
-        canvas.setPointerCapture(e.pointerId);
-        canvas.classList.add('dragging');
-    });
-    canvas.addEventListener('pointermove', e => {
-        if (!drag) return;
-        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (ui.view !== 'free' && Math.hypot(dx, dy) > 3) setView('free');
-        if (ui.view === 'free') {
-            const degPerPx = params.fov / W;
-            cam.yaw = wrap360(cam.yaw - dx * degPerPx);
-            cam.pitch = clamp(cam.pitch + dy * degPerPx, viewKey === 'ground' ? -20 : -89, 89);
-            drag = { x: e.clientX, y: e.clientY };
-        }
-    });
-    const endDrag = () => { drag = null; canvas.classList.remove('dragging'); };
-    canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', endDrag);
-    canvas.addEventListener('wheel', e => {
-        e.preventDefault();
-        // Unrounded, so that small trackpad deltas add up (audit L1, 16.11.2026); the slider shows whole degrees
-        const f = clamp(params.fov * Math.exp(e.deltaY * 0.001), 10, 120);
+    const touches = new Map();     // pointers down on the sky, by pointerId: one looks around, two zoom
+    let drag = null;               // the single pointer's last position
+    let pinch = 0;                 // px between the two fingers at the last move
+    // Unrounded, so that small trackpad deltas add up (audit L1, 16.11.2026); the slider shows whole degrees
+    function zoomTo(fov) {
+        const f = clamp(fov, 10, 120);
         setSlider('fov', Math.round(f));
         params.fov = f;
-    }, { passive: false });
+    }
+    function fingerGap() {
+        const [a, b] = [...touches.values()];
+        return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y));
+    }
+    // A finger put down or lifted: start again from where the others are, so that the view does not jump
+    function restartGesture() {
+        drag = touches.size === 1 ? Object.assign({}, [...touches.values()][0]) : null;
+        pinch = touches.size === 2 ? fingerGap() : 0;
+        canvas.classList.toggle('dragging', touches.size > 0);
+    }
+    // On the canvas; again on the new one if the page has to change to the 2D view (use2D)
+    function bindSky() {
+        skyBound = true;
+        canvas.addEventListener('pointerdown', e => {
+            touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            canvas.setPointerCapture(e.pointerId);
+            restartGesture();
+        });
+        canvas.addEventListener('pointermove', e => {
+            const p = touches.get(e.pointerId);
+            if (!p) return;
+            p.x = e.clientX; p.y = e.clientY;
+            if (touches.size === 2) {
+                const gap = fingerGap();
+                zoomTo(params.fov * pinch / gap);
+                pinch = gap;
+                return;
+            }
+            if (!drag) return;
+            const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+            if (ui.view !== 'free' && Math.hypot(dx, dy) > 3) setView('free');
+            if (ui.view === 'free') {
+                const degPerPx = params.fov / W;
+                cam.yaw = wrap360(cam.yaw - dx * degPerPx);
+                cam.pitch = clamp(cam.pitch + dy * degPerPx, viewKey === 'ground' ? -20 : -89, 89);
+                drag = { x: e.clientX, y: e.clientY };
+            }
+        });
+        const endTouch = e => { if (touches.delete(e.pointerId)) restartGesture(); };
+        canvas.addEventListener('pointerup', endTouch);
+        canvas.addEventListener('pointercancel', endTouch);
+        canvas.addEventListener('lostpointercapture', endTouch);
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            zoomTo(params.fov * Math.exp(e.deltaY * 0.001));
+        }, { passive: false });
+    }
+    bindSky();
 
     // =====================================================================
     // Validation (section 7), independent of the slider defaults
@@ -8285,7 +8540,7 @@ void main() {
         window.chicxulubValidation = rows;
         return rows;
     }
-    window.chicxulubChecks = runValidation;
+    window.chicxulubChecks = runValidation;     // on request only, in the browser's console: chicxulubChecks()
 
     // =====================================================================
     // Main loop
@@ -8376,15 +8631,34 @@ void main() {
         } else RS.fast = 0;
     }
 
+    // Nothing is drawn while nothing changes (22.12.2026: paused, or behind the start pop-up; saves battery and heat): a frame
+    // is skipped once everything the picture and the readouts depend on has been the same for STILL_N frames (the last
+    // ones let the luminance read, which runs a frame or two late, see the final picture)
+    const STILL_N = 4, still = { sig: [], n: 0 };
+    function nothingNew() {
+        if (ui.playing || (GLR && !glLost && adapt.snap)) { still.n = 0; return false; }
+        const sig = [ui.t, animTime, cam.yaw, cam.pitch, params.fov, model, viewKey, landKey, ui.view, ui.controlsHidden,
+            ui.realTime, $('speed').value, W, H, DPR, canvas, renderScale(), adapt.L, GLR && GLR.mapOn, glLost, locNote];
+        still.n = sig.every((v, i) => v === still.sig[i]) ? still.n + 1 : 0;
+        still.sig = sig;
+        return still.n > STILL_N;
+    }
+    document.addEventListener('visibilitychange', () => { still.n = 0; });     // drawn again when the page comes back
+
+    let tShown = ui.t;             // time of the last frame drawn
     function frame(now) {
         // Elapsed wall time, so real time stays real at low frame rates; long gaps (hidden tab) are skipped
         const raw = (now - lastTime) / 1000;
         const dtw = raw > 1 ? 1 / 60 : Math.max(0, raw);
         lastTime = now;
         if (ui.playing) animTime += dtw;
+        // Time moved while paused (slider, arrow keys): the exposure goes to the new picture's level
+        if (!ui.playing && ui.t !== tShown) snapAdaptation(true);
         const tPrev = ui.t;
         advance(dtw);
+        tShown = ui.t;
         syncTimeline();
+        if (nothingNew()) { requestAnimationFrame(frame); return; }
         const S = computeState(model, ui.t);
         updateCamera(S, dtw);
         updateShake(S, dtw);
@@ -8396,13 +8670,13 @@ void main() {
                 updateAdaptation(S, dtw, ui.t - tPrev);
                 updateRenderScale(Math.max(0, raw));
                 try { renderGL(GLR, S); }
-                catch (err) { if (!GLR.gl.isContextLost()) throw err; glLost = true; }
+                catch (err) { if (GLR.gl.isContextLost()) glLost = true; else drawFailed(err); }
             }
             drawOverlay(S);
         } else {
             render(S);
         }
-        updateHUD(S);
+        if (!ui.controlsHidden) updateHUD(S);
         window.chicxulubState = S;
         requestAnimationFrame(frame);
     }
@@ -8412,7 +8686,6 @@ void main() {
     onParamsChanged();
     buildTicks();
     syncTimeline();
-    runValidation();
     setPlaying(false);             // the page waits paused behind the start pop-up; its PLAY starts it (17.12.2026)
     setControls(false);            // cinematic mode at load (the body already has the class, so nothing flashes)
     lastTime = performance.now();
