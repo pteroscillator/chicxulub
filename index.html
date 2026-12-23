@@ -912,7 +912,7 @@
             </div>
             <button id="introPlay">START</button>
             <div class="intro-locs"></div>     <!-- buttons made from PRESETS -->
-            <div class="intro-version">v0.3</div>
+            <div class="intro-version">v0.4</div>
         </div>
     </div>
 
@@ -3547,7 +3547,9 @@ void main() {
         L += T * (S - S * sT) / max(m.ext, vec3(1e-9));
         T *= sT;
     }
-    o = vec4(L * SUN_RGB * uPreExp, 1.0);
+    // Capped, as the other light tables: with the eye adapted to the dark under the dust, the sky near the Sun passed the
+    // largest half float (65504). The Mac stops there, the iPhone seems to store infinity: red and yellow flashes (23.12.2026)
+    o = vec4(min(L * SUN_RGB * uPreExp, vec3(6e4)), 1.0);
 }
 `;
 
@@ -4764,6 +4766,10 @@ void curtain(vec3 d, float sHit, float rhoHit, float edge, bool split, inout vec
         const float SHEET_REFL = 0.5;
         vec3 hzd = normalize(vec3(d.xy, 0.0) + vec3(1e-6, 0.0, 0.0));
         vec3 Lb = skyDim(texture(uSky, skyUV(atan(hzd.x, hzd.y) - uSunAz, 0.0)).rgb, hzd);
+        // All azimuths meet at the zenith, where this drew a bright wedge towards the Sun (a "light ray", 23.12.2026):
+        // going up it hands over to the low sky a quarter turn from the Sun, the same for every azimuth
+        vec3 hzq = vec3(cos(uSunAz), -sin(uSunAz), 0.0);
+        Lb = mix(skyDim(texture(uSky, skyUV(0.5 * PI, 0.0)).rgb, hzq), Lb, dot(d.xy, d.xy));
         E += uSunDim.z * (SHEET_REFL / 0.12) * (0.5 - 0.5 * dot(nrm, pu)) * PI * 0.6 * Lb;
     }
     col = col * (1.0 - a) + 0.12 / PI * E * DUST_RGB * mix(EJ_DARK, EJ_PALE, 0.5 + 0.5 * ej.y) * a * Tc;
