@@ -6,7 +6,13 @@ Live: https://pteroscillator.github.io/chicxulub/
 
 Status: experimental, work in progress (v0.x). Things will change, and some may break.
 
-Needs WebGL 2 for the full view (a simpler 2D view otherwise). It is heavy on the graphics card: a recent computer gives the best result.
+Three qualities, chosen at the start or later in the side panel:
+
+- Light: pictures made in advance from the 3D view (in `light/`) and blended into each other. For older computers and phones; no looking around and no zoom.
+- Standard: the 3D view at a lower resolution.
+- High: the 3D view at full resolution, with the landscape of the Gulf coast in 3D (not on phones). Heavy on the graphics card: for a recent computer.
+
+A short speed test suggests one of them. Standard and High need WebGL 2.
 
 The view is a scientific reconstruction: no one observed the impact, and all values are estimates. The sources are listed on the page itself (`sources.html`).
 
@@ -14,4 +20,4 @@ License: MIT, see `LICENSE`. It covers the code of this app, not the third-party
 
 ## Third-party data
 
-`paleomap.js`: the map of 66 million years ago used in the space views, made from the PALEOMAP PaleoDEMs: Scotese, C. R. and Wright, N. 2018, PALEOMAP Paleodigital Elevation Models (PaleoDEMS) for the Phanerozoic, PALEOMAP Project, https://doi.org/10.5281/zenodo.5460860. Licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: the elevation of the Cretaceous-Paleogene boundary map reduced to 8 bits, the crater filled, and the map rotated into the page's frame.
+`paleomap.js`: the map of 66 million years ago used in the space views (it also shows in the pictures `light/leo-*` and `light/geo-*`), made from the PALEOMAP PaleoDEMs: Scotese, C. R. and Wright, N. 2018, PALEOMAP Paleodigital Elevation Models (PaleoDEMS) for the Phanerozoic, PALEOMAP Project, https://doi.org/10.5281/zenodo.5460860. Licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: the elevation of the Cretaceous-Paleogene boundary map reduced to 8 bits, the crater filled, and the map rotated into the page's frame.
