@@ -53,6 +53,7 @@
         }
 
         #sky-canvas.dragging { cursor: grabbing; }
+        .light-pictures #sky-canvas { cursor: default; }
 
         #overlay {
             position: absolute;
@@ -672,11 +673,41 @@
         /* Albion is the selected location by default (START starts there), drawn like the panel's selected buttons */
         .intro-locs button.active,
         .intro-locs button.active:hover { color: #e6e6e6; border-color: #d9d9d9; background: #2e2e2e; box-shadow: inset 0 0 0 1px #d9d9d9; }
+        /* Quality: Light, Standard or High (28.12.2026), in the pop-up and in the panel */
+        .quality { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .quality button { padding: 7px 2px; font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; line-height: 1.4; width: 100%; white-space: nowrap; }
+        .panel .group-label .score { float: right; text-transform: none; letter-spacing: 0.4px; }
+        .intro-quality { width: min(260px, 100%); display: grid; gap: 8px; }
+        .intro-quality .q-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #858585; text-align: center; }
+        .intro-quality .q-info { font-size: 11px; line-height: 1.45; color: #999; text-align: center; }
+        .intro-quality .quality button { color: #c4c4c4; border-color: #404040; background: #0b0b0b; }
+        .intro-quality .quality button:hover { border-color: #6b6b6b; background: #161616; }
+        .intro-quality .quality button.active,
+        .intro-quality .quality button.active:hover { color: #e6e6e6; border-color: #d9d9d9; background: #2e2e2e; box-shadow: inset 0 0 0 1px #d9d9d9; }
+        /* The 3D being prepared, and messages about it. cover: nothing worth seeing behind it yet */
+        .load3d { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+        .load3d[hidden], .notice[hidden] { display: none; }
+        .load3d.cover { background: #000; }
+        .load-box, .notice { border: 1px solid #262626; background: rgba(0, 0, 0, 0.75); color: #b3b3b3; font-size: 11px; line-height: 1.5; letter-spacing: 0.5px; text-align: center; pointer-events: auto; }
+        .load-box { width: 240px; padding: 16px 20px; }
+        .load-line { height: 1px; margin-top: 12px; background: #404040; }
+        .load-line > div { height: 1px; width: 0; background: #d9d9d9; }
+        .notice { position: absolute; z-index: 9; top: 20px; left: 50%; transform: translateX(-50%); width: min(340px, calc(100% - 120px)); padding: 14px 18px; }
+        .notice-btns { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+        :is(.load-box, .notice) button { padding: 7px 14px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #c4c4c4; border-color: #404040; background: #0b0b0b; }
+        :is(.load-box, .notice) button:hover { border-color: #6b6b6b; background: #161616; }
+        .load-box button { margin-top: 14px; }
         .intro-version { margin: -6px 0 -12px; font-size: 10px; letter-spacing: 1px; color: #858585; }
         /* A location this device cannot draw (drawFailed) */
-        :is(.presets, .intro-locs) button:disabled,
-        :is(.presets, .intro-locs) button:disabled:hover { color: #4d4d4d !important; border-color: #262626 !important; background: #0b0b0b !important; cursor: default; }
+        :is(.presets, .intro-locs, .quality, .view-pair, #sliders) button:disabled,
+        :is(.presets, .intro-locs, .quality, .view-pair, #sliders) button:disabled:hover { color: #4d4d4d !important; border-color: #262626 !important; background: #0b0b0b !important; cursor: default; }
         .intro, .info { outline: none; }     /* focused by the script when they open */
+        #sliders .slider.off { opacity: 0.35; }
+        /* The pop-up scrolls where it does not fit, and is tighter in low windows (laptops) */
+        .intro { overflow-y: auto; }
+        .intro-box { margin: auto; }
+        @media (max-height: 760px) { .intro-box { padding: 22px 36px; gap: 18px; } .intro-locs { margin-top: -6px; } }
+        @media (max-height: 690px) and (min-width: 769px) { .intro-box { padding: 14px 36px; } .intro-locs { grid-template-columns: 1fr 1fr; width: 100%; } }
         /* ---------- Phones, upright or on their side (the user, 23.12.2026) ----------
            The play strip takes the full width in two rows, the panel stops above it, the information covers the whole
            screen, and everything is sized for fingers. Same condition as PHONE in the script */
@@ -727,7 +758,7 @@
             .page-title { padding: 14px 0; margin: -14px 0; }
             .panel-body { padding: 4px calc(20px + var(--safe-r)) 16px 20px; overflow-anchor: none; }     /* turning the phone does not scroll it */
             .group-label { margin-top: 4px; }
-            .toggle-pair button, .presets button, button.reset-all { min-height: 40px; }
+            .toggle-pair button, .presets button, .quality button, button.reset-all { min-height: 40px; }
             .exit-link { padding: 13px 4px; }
             .divider { margin: 8px 0 0; }
             .slider-top { margin-bottom: 16px; }
@@ -785,7 +816,10 @@
         /* On its side: the pop-up's locations in two columns, so that they fit */
         @media (max-height: 500px) and (pointer: coarse) {
             .panel-head { padding-bottom: 10px; }
-            .intro-box { width: min(500px, 100%); padding: 20px 28px; gap: 18px; }
+            .intro-box { width: min(500px, 100%); padding: 12px 28px; gap: 10px; }
+            .intro-quality { width: 100%; }
+            .q-label { display: none; }
+            .intro-version { margin: -4px 0; }
             .intro-locs { grid-template-columns: 1fr 1fr; width: 100%; margin-top: 0; }
         }
     </style>
@@ -796,6 +830,10 @@
     <div class="sky" id="sky">
         <canvas id="sky-canvas"></canvas>
         <canvas id="overlay"></canvas>
+        <div class="load3d" id="load3d" role="status" hidden>
+            <div class="load-box"><div id="loadText">Preparing the 3D view</div><div class="load-line"><div id="loadBar"></div></div><button id="loadLight" hidden>Use Light</button></div>
+        </div>
+        <div class="notice" id="notice" role="status" hidden><div id="noticeText"></div><div class="notice-btns" id="noticeBtns"></div></div>
         <div class="scrim scrim-bottom"></div>
 
         <div class="play-strip">
@@ -850,6 +888,7 @@
             <p>From space, the re-entry glow: behind the landing front the air 60 to 80 km up glows dull red where the ejecta re-enter, as bright as seen from the ground (about 0.7 cd/m2 overhead; qualitative, and how bright the re-entry glow was is debated). At each place it rises over about 5 min after the landing, holds for about 10 min, then fades over about an hour. From the low orbit it shows on the night side once the plume has faded, brightest along the limb, where the thin glowing layer is seen edge-on. From the high orbit it does not show: the eye adapts to the sunlit crescent in the same view, and the glow is about 5 000 times fainter than that level. It would show only if drawn far brighter than the model gives.</p>
             <p>From space, the dust and the smoke: after the ejecta land, a global layer spreads with the landing front from ground zero and covers the globe by about T+80 min. It has three parts, each with its own optical depth and top. Spherules: about 20 at first, injected about 70 km up, falling out within a few days (Toon et al. 2016). Fine dust: about 90 (Toon et al. 2016 give near 100), part with the landing front, the rest spreading evenly within about a week (as in Senel et al. 2023), its top settling from about 80 to 45 km. Soot from global fires: about 300, scaled from the soot of Bardeen et al. 2017, injected over about a day as in their model, at first over land, partly rained out within days, then lofted to about 80 km by T+10 d (Bardeen et al.: up to 90 km). The fast spread of the first dust follows Artemieva and Morgan 2020 (after 1 h some ejecta are about 8 000 km out, above 50 km). Sunlight through the layer is computed with a two-stream approximation: under the dust and spherules the globe turns pale tan, and once the soot has risen above the dust, from about T+6 to 8 d, dark grey. The sunlight reaching the ground ("Ground" in the panel, a quarter of the way round the globe) is darker than a moonlit night from about T+1.5 h, half an hour after the layer arrives there; Bardeen et al. give under 1 % of normal sunlight for most of the first two years. The winds that drift the layer are illustrative. Apart from the sourced values named here, the amounts, heights, timing, colours and reflectivity of the layer are estimates. The faint glow of the global fires through the layer at night is not drawn.</p>
             <p>From space, the timeline and the display: the two orbit views run on to T+30 d (the ground views stop at T+3 h, T+4 h on the Gulf coast), with marks at T+1 h, T+1 d and T+30 d; past T+3 h playback speeds up to 50 000 times real time, so the month passes in about 1.5 min at the default speed and the globe turns about once every 2 s from the high orbit. The plume is no longer drawn from about T+9 h, when it has spread too thin to see. The eye adapts to the lit part of the view only, so black space does not count. From T+3 h to T+12 h the adaptation is held at or above about the level of the sunlit Earth before the impact, so the darkened globe looks dark instead of being brought back to mid-grey: a display choice, not a model of the eye.</p>
+            <p>Quality: Light shows pictures made in advance from the 3D view and blended into each other, so it asks very little of the graphics card; looking around, zoom and Auto-track need the 3D view. Standard is the 3D view at a lower resolution. High is the full resolution, with the Gulf coast's landscape in 3D (not on phones). A short speed test of the graphics selects one when the page opens; your own choice is kept instead, in this browser only, and so is a note that the 3D is running, so that Light is selected after a crash. Nothing is sent anywhere.</p>
             <p>Display: high dynamic range rendering, exposure set by eye adaptation to the mean log luminance of the view, glare included (faster to light than to dark; dark adaptation is shortened here, in reality it takes many minutes), filmic tone mapping and rod (scotopic) vision at low light, which removes colour. Very bright sources get a glare halo, as scattered light in the eye.</p>
             <p>Brighter than the eye can follow: above about 1 000 000 cd/m2 a real eye is blinded. Here the exposure keeps adapting, like a camera with automatic exposure, so the fireball and the plume stay visible. With the default settings, the entry needs this from about T-10 s to T-1 s; at its peak (about T-8 s to T-4 s) the view is lit to up to about 25 000 000 cd/m2. Stopped at the eye's limit, most of the view would turn white for about 5 s, and parts of it for about 9 s; just after impact, only the fireball itself would burn out to white, for a few seconds. A real observer would also be flash-blinded, with afterimages lasting tens of seconds to minutes, and would see little of the early fireball and the rising dust cloud. Neither effect is shown.</p>
 
@@ -910,9 +949,14 @@
                 <span class="k"><kbd>0</kbd></span><span class="sep">:</span><span class="d">reset</span>
                 <span class="k"><kbd>1</kbd> - <kbd class="loc-max">5</kbd></span><span class="sep">:</span><span class="d">locations</span>
             </div>
+            <div class="intro-quality">
+                <div class="q-label">Quality</div>
+                <div class="quality"></div>        <!-- buttons made from QUALITIES -->
+                <div class="q-info" id="qInfo"></div>
+            </div>
             <button id="introPlay">START</button>
             <div class="intro-locs"></div>     <!-- buttons made from PRESETS -->
-            <div class="intro-version">v0.5</div>
+            <div class="intro-version">v0.5.1</div>
         </div>
     </div>
 
@@ -932,6 +976,8 @@
                 <button id="btnTrack" title="Follow the body">Auto-track</button>
             </div>
             <div class="presets"></div>        <!-- buttons made from PRESETS -->
+            <div class="group-label">Quality<span class="score" id="qScore" title="Speed test of the graphics made when the page opened: High from 20, Standard from 7"></span></div>
+            <div class="quality"></div>        <!-- buttons made from QUALITIES -->
 
             <div class="divider"></div>
 
@@ -2209,6 +2255,7 @@
     };
     const LOC_ORDER = Object.keys(PRESETS).filter(k => k !== 'crater' || CRATER_ON);
     let landKey = 'albion';                    // landscape drawn: 'albion' or 'gulf' (the last preset chosen)
+    let locKey = 'albion';                     // the last preset chosen (for the pictures of the Light view)
     let viewKey = 'ground';                    // camera: 'ground' (the observer), 'leo', 'geo' or 'crater' (the last preset chosen)
     // Space cameras (estimates). Low orbit: 400 km above a point 1 000 km SE
     // of ground zero, hovering (a real spacecraft would pass in minutes). High orbit: geostationary over ground
@@ -2331,6 +2378,7 @@
 
     function applyPreset(key) {
         const pr = PRESETS[key];
+        locKey = key;
         LOC_KEYS.forEach(k => setSlider(k, pr[k]));
         landKey = pr.land;
         viewKey = pr.view;
@@ -2618,6 +2666,8 @@
         setBehindIntro(false);
         // ensureAudio() goes here once the sound is added
         setPlaying(true);
+        speedTest();               // if it has not run yet
+        if (!ensure3D()) loading.shown = true;
     }
     $('introPlay').addEventListener('click', startFromIntro);
     // A location button sets that location (as the panel's buttons do) and starts at once
@@ -2644,9 +2694,10 @@
             } else if (isSpace(e) || e.key === 'Enter') {
                 e.preventDefault();
                 if (e.repeat) return;
-                // Enter or Space on a focused location button starts there; otherwise START (Albion)
+                // Enter or Space on a focused location button starts there, on a quality button selects it; otherwise
+                // START (Albion)
                 const f = document.activeElement;
-                if (f && f.closest && f.closest('.intro-locs')) f.click();
+                if (f && f.closest && f.closest('.intro-locs, .quality')) f.click();
                 else startFromIntro();
             }
             return;
@@ -2798,11 +2849,12 @@
         // High orbit: the field of view follows the window as long as it is still the fitted one (not zoomed)
         const geoFitted = viewKey === 'geo' && params.fov === geoFov();
         // Setting a canvas size clears it, even to the same value: only when something changed
-        const dpr = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, quality === 'high' ? 2 : 1.5), w = canvas.clientWidth, h = canvas.clientHeight;
         if (w === W && h === H && dpr === DPR) return;
         DPR = dpr; W = w; H = h;
         canvas.width = Math.round(W * DPR);
         canvas.height = Math.round(H * DPR);
+        if (ctx) LIGHT.fresh();
         overlay.width = canvas.width;
         overlay.height = canvas.height;
         if (geoFitted) setSlider('fov', geoFov());
@@ -4331,8 +4383,8 @@ void main() {
         gl.uniform2f(P.u('uPlK'), (0.25 + 0.75 * smoothstep(15, 150, pl.rh)) * (viewKey === 'crater' ? 0.4 : 1), 1 / Fs);
     }
     // The noise volume, made once on the GPU, slice by slice
-    function makeNoise3(g) {
-        const gl = g.gl, t = gl.createTexture(), P = g.program(VS_FULL, FS_NOISE3), f = gl.createFramebuffer();
+    function* makeNoise3(g) {
+        const gl = g.gl, t = gl.createTexture(), P = yield* g.programSteps(VS_FULL, FS_NOISE3), f = gl.createFramebuffer();
         gl.activeTexture(gl.TEXTURE14);
         gl.bindTexture(gl.TEXTURE_3D, t);
         gl.texStorage3D(gl.TEXTURE_3D, 7, gl.RG8, PV_N, PV_N, PV_N);
@@ -4347,6 +4399,7 @@ void main() {
             gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t, 0, z);
             gl.uniform1f(P.u('uSlice'), z);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
+            if (z % 16 === 15) yield;
         }
         gl.generateMipmap(gl.TEXTURE_3D);
         gl.deleteFramebuffer(f);
@@ -7638,7 +7691,10 @@ void main() {
     }
 
     // ---- Initialisation ----
-    function initGL() {
+    // In steps (28.12.2026; it was one block at load, which stopped weak graphics cards): after each yield, load3D waits
+    // until the graphics card has done the work. A yielded program is one being compiled. runAll does the steps at once (tests)
+    const runAll = steps => { for (;;) { const r = steps.next(); if (r.done) return r.value; } };
+    function* glSteps(canvas) {
         const test = document.createElement('canvas').getContext('webgl2');
         if (!test || !test.getExtension('EXT_color_buffer_float')) return null;
         // The landscape rings and the map of the orbit views are this wide
@@ -7651,22 +7707,24 @@ void main() {
         if (!gl) return null;
         gl.getExtension('EXT_color_buffer_float');
 
-        function shader(type, src) {
-            const s = gl.createShader(type);
-            gl.shaderSource(s, src);
-            gl.compileShader(s);
-            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-            return s;
-        }
-        function program(vs, fs) {
-            const p = gl.createProgram();
-            gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
-            gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+        function* programSteps(vs, fs) {
+            const p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                gl.attachShader(p, s);
+                return s;
+            });
             gl.linkProgram(p);
-            if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+            yield p;
+            if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+                throw new Error(parts.map(s => gl.getShaderInfoLog(s)).filter(Boolean).join(' ') || gl.getProgramInfoLog(p) || 'program not linked');
+            }
+            parts.forEach(s => gl.deleteShader(s));
             const locs = {};
             return { p, u: n => (n in locs ? locs[n] : (locs[n] = gl.getUniformLocation(p, n))) };
         }
+        const program = (vs, fs) => runAll(programSteps(vs, fs));
         function tex(w, h, levels, filter) {
             const t = gl.createTexture();
             gl.bindTexture(gl.TEXTURE_2D, t);
@@ -7687,33 +7745,34 @@ void main() {
 
         const g = { gl };
         g.vaoEmpty = gl.createVertexArray();
-        g.pTrans = program(VS_FULL, FS_TRANS);
-        g.pMS = program(VS_FULL, FS_MS);
-        g.pSkyLUT = program(VS_FULL, FS_SKYLUT);
-        g.pScene = program(VS_FULL, FS_SCENE);
-        g.pLand = program(VS_FULL, FS_LAND);
-        g.pGrains = program(VS_GRAINS, FS_GRAINS);
-        g.pBlocks = program(VS_BLOCKS, FS_BLOCKS);
-        g.pDisc = program(VS_FULL, FS_DISC);
-        g.pLum = program(VS_FULL, FS_LOGLUM);
-        g.pTone = program(VS_FULL, FS_TONE);
-        g.pPoints = program(VS_POINTS, FS_POINTS);
-        g.pFx = program(VS_FULL, FS_FXSKY);
-        g.pDown = program(VS_FULL, FS_DOWN);
-        g.pUp = program(VS_FULL, FS_UP);
-        g.pHor = program(VS_FULL, FS_HORIZON);
-        g.pLandBake = program(VS_FULL, FS_LANDBAKE);
-        g.pHorDep = program(VS_FULL, FS_HORDEP);
-        g.pLandDBake = program(VS_FULL, FS_LANDDBAKE);
-        g.pFlowNBake = program(VS_FULL, FS_FLOWNBAKE);
+        g.pTrans = yield* programSteps(VS_FULL, FS_TRANS);
+        g.pMS = yield* programSteps(VS_FULL, FS_MS);
+        g.pSkyLUT = yield* programSteps(VS_FULL, FS_SKYLUT);
+        g.pScene = yield* programSteps(VS_FULL, FS_SCENE);
+        g.pLand = yield* programSteps(VS_FULL, FS_LAND);
+        g.pGrains = yield* programSteps(VS_GRAINS, FS_GRAINS);
+        g.pBlocks = yield* programSteps(VS_BLOCKS, FS_BLOCKS);
+        g.pDisc = yield* programSteps(VS_FULL, FS_DISC);
+        g.pLum = yield* programSteps(VS_FULL, FS_LOGLUM);
+        g.pTone = yield* programSteps(VS_FULL, FS_TONE);
+        g.pPoints = yield* programSteps(VS_POINTS, FS_POINTS);
+        g.pFx = yield* programSteps(VS_FULL, FS_FXSKY);
+        g.pDown = yield* programSteps(VS_FULL, FS_DOWN);
+        g.pUp = yield* programSteps(VS_FULL, FS_UP);
+        g.pHor = yield* programSteps(VS_FULL, FS_HORIZON);
+        g.pLandBake = yield* programSteps(VS_FULL, FS_LANDBAKE);
+        g.pHorDep = yield* programSteps(VS_FULL, FS_HORDEP);
+        g.pLandDBake = yield* programSteps(VS_FULL, FS_LANDDBAKE);
+        g.pFlowNBake = yield* programSteps(VS_FULL, FS_FLOWNBAKE);
         // Programs of the orbit views, built when first shown: the ground views do not depend on them
         g.lazy = (name, vs, fs) => g[name] || (g[name] = g.program(vs, fs));
         g.tex = tex;
         g.fbo = fbo;
         g.program = program;
-        g.pPlume = program(VS_FULL, FS_PLUME);
-        g.pPlRes = program(VS_FULL, FS_PLRES);
-        g.noise3 = makeNoise3(g);
+        g.pPlume = yield* programSteps(VS_FULL, FS_PLUME);
+        g.pPlRes = yield* programSteps(VS_FULL, FS_PLRES);
+        g.programSteps = programSteps;
+        g.noise3 = yield* makeNoise3(g);
 
         g.transTex = tex(256, 64, 1, gl.LINEAR);
         g.msTex = tex(32, 32, 1, gl.LINEAR);
@@ -7764,6 +7823,7 @@ void main() {
         gl.useProgram(g.pTrans.p);
         gl.uniform2f(g.pTrans.u('uSize'), 256, 64);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, g.transTex);
         gl.bindFramebuffer(gl.FRAMEBUFFER, g.msFBO);
@@ -7772,18 +7832,22 @@ void main() {
         gl.uniform1i(g.pMS.u('uTrans'), 0);
         gl.uniform2f(g.pMS.u('uSize'), 32, 32);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         // Landscape rings and horizon envelope (the observer never moves: computed once)
         gl.bindFramebuffer(gl.FRAMEBUFFER, g.landFBO);
         gl.viewport(0, 0, LAND_W, LAND_N);
         gl.useProgram(g.pLandBake.p);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         gl.bindFramebuffer(gl.FRAMEBUFFER, g.landDFBO);
         gl.useProgram(g.pLandDBake.p);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         gl.bindFramebuffer(gl.FRAMEBUFFER, g.flowNFBO);
         gl.viewport(0, 0, FLOWN_W, FLOWN_W);
         gl.useProgram(g.pFlowNBake.p);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         gl.activeTexture(gl.TEXTURE7);
         gl.bindTexture(gl.TEXTURE_2D, g.landTex);
         gl.bindFramebuffer(gl.FRAMEBUFFER, g.horFBO);
@@ -7792,10 +7856,12 @@ void main() {
         gl.uniform1i(g.pHor.u('uLand'), 7);
         gl.uniform1f(g.pHor.u('uFl'), 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         // Second envelope with the flames, used while crowns burn
         gl.bindFramebuffer(gl.FRAMEBUFFER, g.horFireFBO);
         gl.uniform1f(g.pHor.u('uFl'), 1);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         gl.activeTexture(gl.TEXTURE0);
 
         // Star buffer: direction (inertial), magnitude, colour
@@ -8152,14 +8218,14 @@ void main() {
 
     // Gulf coast landscape (step 3): its programs and baked rings, made the first time the Gulf preset is shown; the
     // Albion ones (in g itself) stay as they are, so switching back and forth costs nothing after that
-    function ensureGulf(g) {
-        if (g.gulf) return g.gulf;
+    const ensureGulf = g => g.gulf || runAll(gulfSteps(g));
+    function* gulfSteps(g) {
         const gl = g.gl, t0 = performance.now();
         const L = {
-            pLand: g.program(VS_FULL, FS_LAND_G), pHor: g.program(VS_FULL, FS_HORIZON_G),
-            pLandBake: g.program(VS_FULL, FS_LANDBAKE_G), pLandDBake: g.program(VS_FULL, FS_LANDDBAKE_G),
-            pHorDep: g.program(VS_FULL, FS_HORDEP_G), pSeaBake: g.program(VS_FULL, FS_SEABAKE_G),
-            pCanBake: g.program(VS_FULL, FS_CANBAKE_G)
+            pLand: yield* g.programSteps(VS_FULL, FS_LAND_G), pHor: yield* g.programSteps(VS_FULL, FS_HORIZON_G),
+            pLandBake: yield* g.programSteps(VS_FULL, FS_LANDBAKE_G), pLandDBake: yield* g.programSteps(VS_FULL, FS_LANDDBAKE_G),
+            pHorDep: yield* g.programSteps(VS_FULL, FS_HORDEP_G), pSeaBake: yield* g.programSteps(VS_FULL, FS_SEABAKE_G),
+            pCanBake: yield* g.programSteps(VS_FULL, FS_CANBAKE_G)
         };
         const ring = () => { const t = g.tex(LAND_W, LAND_N_G, 1, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); return t; };
         const hor = () => { const t = g.tex(HOR_W, 1, 1, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; };
@@ -8174,14 +8240,17 @@ void main() {
         gl.viewport(0, 0, LAND_W, LAND_N_G);
         gl.useProgram(L.pLandBake.p);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb[1]);
         gl.useProgram(L.pLandDBake.p);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        yield;
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb[4]);
         gl.viewport(0, 0, CAN_W, CAN_N);
         gl.useProgram(L.pCanBake.p);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        // Horizon envelopes, without and with the flames (as for Albion in initGL)
+        yield;
+        // Horizon envelopes, without and with the flames (as for Albion in glSteps)
         gl.activeTexture(gl.TEXTURE7);
         gl.bindTexture(gl.TEXTURE_2D, L.landTex);
         gl.viewport(0, 0, HOR_W, 1);
@@ -8191,6 +8260,7 @@ void main() {
             gl.bindFramebuffer(gl.FRAMEBUFFER, fb[i]);
             gl.uniform1f(L.pHor.u('uFl'), fl);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
+            yield;
         }
         gl.activeTexture(gl.TEXTURE0);
         g.gulf = L;
@@ -9031,13 +9101,13 @@ void main() {
 
         function* build(g) {
             const gl = g.gl, L = { q: null, sun: null, dirty: 0, w: 0, h: 0, sized: [] };
-            const P = L.p = {}, prog = (n, vs, fs) => { P[n] = g.program(vs, fs); };
-            prog('eval', VS_UV, FS_EVAL); prog('mat', VS_UV, FS_MAT); prog('matN', VS_UV, FS_MATN); yield;
-            prog('nz', VS_UV, FS_NZ); prog('wv', VS_UV, FS_WV); prog('env', VS_UV, FS_ENV); yield;
-            prog('ground', VS_GROUND, FS_GROUND); prog('can', VS_CAN, FS_CAN); yield;
-            prog('plant', VS_PLANT, FS_PLANT); prog('plantZ', VS_PLANT, FS_PLANT_Z); prog('imp', VS_IMP, FS_IMP); prog('impZ', VS_IMP, FS_IMP_Z); yield;
-            prog('sea', VS_SEA, FS_SEA); prog('front', VS_FRONT, FS_FRONT); yield;
-            prog('bake', VS_BAKE, FS_BAKE); prog('half', VS_UV, FS_HALF); prog('ao', VS_UV, FS_AO); prog('comp', VS_UV, FS_COMP); yield;
+            const P = L.p = {}, prog = function* (n, vs, fs) { P[n] = yield* g.programSteps(vs, fs); };
+            yield* prog('eval', VS_UV, FS_EVAL); yield* prog('mat', VS_UV, FS_MAT); yield* prog('matN', VS_UV, FS_MATN); yield;
+            yield* prog('nz', VS_UV, FS_NZ); yield* prog('wv', VS_UV, FS_WV); yield* prog('env', VS_UV, FS_ENV); yield;
+            yield* prog('ground', VS_GROUND, FS_GROUND); yield* prog('can', VS_CAN, FS_CAN); yield;
+            yield* prog('plant', VS_PLANT, FS_PLANT); yield* prog('plantZ', VS_PLANT, FS_PLANT_Z); yield* prog('imp', VS_IMP, FS_IMP); yield* prog('impZ', VS_IMP, FS_IMP_Z); yield;
+            yield* prog('sea', VS_SEA, FS_SEA); yield* prog('front', VS_FRONT, FS_FRONT); yield;
+            yield* prog('bake', VS_BAKE, FS_BAKE); yield* prog('half', VS_UV, FS_HALF); yield* prog('ao', VS_UV, FS_AO); yield* prog('comp', VS_UV, FS_COMP); yield;
             const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), AN = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
             const par = (t, min, mag, wrap) => { gl.texParameteri(t, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(t, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(t, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(t, gl.TEXTURE_WRAP_T, wrap); };
             const T2 = (u, w, h, fmt, lev, wrap) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, lev || 1, fmt, w, h); par(gl.TEXTURE_2D, lev > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR, wrap || gl.CLAMP_TO_EDGE); return t; };
@@ -9050,7 +9120,7 @@ void main() {
             // ---- Tiles ----
             calm(); L.mat = T3(U.mat, 1024, 1024, 6, 11); L.matN = T3(U.matN, 1024, 1024, 6, 11); const lf = gl.createFramebuffer();
             for (const [t, p, u] of [[L.mat, P.mat, U.mat], [L.matN, P.matN, U.matN]]) {
-                for (let k = 0; k < 6; k++) { calm(); gl.bindFramebuffer(gl.FRAMEBUFFER, lf); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t, 0, k); gl.useProgram(p.p); gl.uniform1i(p.u('uLayer'), k); gl.uniform1i(p.u('uMat'), U.mat); full(p, 1024, 1024); }
+                for (let k = 0; k < 6; k++) { calm(); gl.bindFramebuffer(gl.FRAMEBUFFER, lf); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t, 0, k); gl.useProgram(p.p); gl.uniform1i(p.u('uLayer'), k); gl.uniform1i(p.u('uMat'), U.mat); full(p, 1024, 1024); yield; }
                 gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); yield;
             }
             gl.deleteFramebuffer(lf); calm();
@@ -9192,7 +9262,7 @@ void main() {
                 gl.useProgram(P.bake.p); gl.uniform1i(P.bake.u('uFol'), U.fol); gl.uniform1i(P.bake.u('uMat'), U.mat); gl.bindVertexArray(S.mesh[0].vao);
                 for (let k = 0; k < 8; k++) { gl.scissor(k * 512, 0, 512, 512); gl.uniform4f(P.bake.u('uV'), Math.cos(k * TAU / 8), Math.sin(k * TAU / 8), S.K.tile, k); gl.drawElements(gl.TRIANGLES, S.mesh[0].count, S.mesh[0].type, 0); }
                 calm(); gl.bindFramebuffer(gl.FRAMEBUFFER, out); gl.activeTexture(gl.TEXTURE0 + U.a); gl.bindTexture(gl.TEXTURE_2D, tA); gl.activeTexture(gl.TEXTURE0 + U.b); gl.bindTexture(gl.TEXTURE_2D, tB);
-                gl.useProgram(P.half.p); gl.uniform1i(P.half.u('uA'), U.a); gl.uniform1i(P.half.u('uB'), U.b); gl.uniform1f(P.half.u('uY'), row * 256); gl.viewport(0, row * 256, 2048, 256); gl.drawArrays(gl.TRIANGLES, 0, 3); row++;
+                gl.useProgram(P.half.p); gl.uniform1i(P.half.u('uA'), U.a); gl.uniform1i(P.half.u('uB'), U.b); gl.uniform1f(P.half.u('uY'), row * 256); gl.viewport(0, row * 256, 2048, 256); gl.drawArrays(gl.TRIANGLES, 0, 3); row++; yield;
             }
             for (const [u, t] of [[U.impA, L.impA], [U.impN, L.impN]]) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); }
             [out, tmp].forEach(x => gl.deleteFramebuffer(x)); [tA, tB].forEach(x => gl.deleteTexture(x)); gl.deleteRenderbuffer(rb);
@@ -9354,22 +9424,28 @@ void main() {
         // =================================================================
         // When it is used
         // =================================================================
-        // Not on phones and tablets (they keep the lighter landscape), nor where this machine proved too slow, nor
+        // Only in the High quality. Not on phones and tablets (they keep the lighter landscape), nor where this machine proved too slow, nor
         // for distances and sizes at which the plants burn or the flow arrives (drawn by the other landscape only)
         const small = window.matchMedia('(pointer: coarse)');
         const st = { off: false, force: false /* tests: also on a touch screen */, gen: null, slow: 0, eye: null };
         const calm3 = m => m.fx.dist > DEP_NEAR[1] && !(m.heat && m.heat.total > 0.15 * m.heat.Htree);
-        const wanted = () => !st.off && (st.force || !small.matches) && landKey === 'gulf' && viewKey === 'ground' && calm3(model);
+        const wanted = () => !st.off && (st.force || quality === 'high' && !small.matches) && landKey === 'gulf' && viewKey === 'ground' && calm3(model);
         function step(g) {
-            try { if (!st.gen) { st.gen = build(g); st.ms = 0; } const t0 = performance.now(), r = st.gen.next(); st.ms += performance.now() - t0; if (r.done) { g.land3 = r.value; g.land3.eye = GULF_GROUND + GULF_EYE; st.gen = null; console.log('Gulf in 3D: made in ' + st.ms.toFixed(0) + ' ms (CPU side), ' + g.land3.kinds.reduce((s, k) => s + k.n, 0) + ' plants'); } }
+            let out = null;
+            try { if (!st.gen) { st.gen = build(g); st.ms = 0; } const t0 = performance.now(), r = st.gen.next(); st.ms += performance.now() - t0; out = r.value; if (r.done) { g.land3 = r.value; g.land3.eye = GULF_GROUND + GULF_EYE; st.gen = null; console.log('Gulf in 3D: made in ' + st.ms.toFixed(0) + ' ms (CPU side), ' + g.land3.kinds.reduce((s, k) => s + k.n, 0) + ' plants'); } }
             catch (err) { st.off = true; st.gen = null; if (!g.gl.isContextLost()) console.warn('Gulf in 3D: not available, the simpler landscape is drawn.', err); }
             g.gl.bindVertexArray(g.vaoEmpty); g.gl.bindFramebuffer(g.gl.FRAMEBUFFER, null); g.gl.activeTexture(g.gl.TEXTURE0);
+            return g.land3 || st.off ? null : out;
         }
         return {
             // The landscape to draw now, or null for the simpler one; made at once if it is not ready yet
             get(g) { if (!wanted()) return null; while (!g.land3 && !st.off) step(g); return g.land3 || null; },
-            // Made ahead in idle moments, one step at a time
-            idle(g) { if (st.off || small.matches || g.land3 || (g.gl.isContextLost && g.gl.isContextLost())) return false; step(g); return !g.land3 && !st.off; },
+            // Before it is first shown: made in steps by load3D. again: a new choice of High gives it another chance
+            missing: g => wanted() && !g.land3,
+            *steps(g) { while (!g.land3 && !st.off) yield step(g); },
+            inUse: g => !!(g && g.land3) && wanted(),
+            again() { st.off = false; st.slow = 0; },
+            reset() { st.off = false; st.slow = 0; st.gen = null; },
             draw, drift,
             // Still too slow at the lowest render scale for some seconds: back to the simpler landscape for this visit
             tooSlow(ms, dt) { if (!GLR || !GLR.land3 || !wanted()) return false; st.slow = ms > 30 ? st.slow + dt : 0; if (st.slow < 5) return false; st.off = true; console.log('Gulf in 3D: too slow here (' + ms.toFixed(0) + ' ms), the simpler landscape is drawn'); return true; },
@@ -9884,24 +9960,501 @@ void main() {
         if (S.t < 0 && S.visible) drawReticle(octx, S, cb, project(cb, dirENU(S.el, S.az)), S.angDiam, 0.14);
     }
 
-    let GLR = null, noGL = 'this browser lacks WebGL2 with float render targets';
+    // =====================================================================
+    // Quality: Light, Standard or High, and the 3D made ready in steps (28.12.2026)
+    // =====================================================================
+    // A laptop with built-in graphics and a phone crashed at the start pop-up: the page made its whole 3D at once, at load.
+    // Now it opens in the Light view, nothing of the 3D is made before START, and it is made step by step (load3D).
+    //   Light     pictures made in advance from the 3D view (LIGHT), no 3D at all
+    //   Standard  the 3D view at a lower resolution (RS_STANDARD, pixel ratio 1.5 at most)
+    //   High      the 3D view at full resolution, with the Gulf coast in 3D
+    const QUALITIES = {
+        light: ['Light', 'Pictures made from the 3D view, for older computers and phones'],
+        standard: ['Standard', '3D view at a lower resolution'],
+        high: ['High', '3D view at full resolution, with the Gulf coast in 3D']
+    };
+    // The test scripts (dev/) put the map in the page, or open it with "?test": High, made at once, as before 28.12.2026
+    const TESTS = !!window.PALEOMAP || location.search === '?test';
+    let quality = 'light';
+    let GLR = null, noGL = '';     // the 3D view; why there is none (empty: Light was chosen)
     let skyBound = false;          // the pointer listeners are on the canvas (bindSky)
-    try {
-        GLR = initGL();
-        if (!GLR) use2D(noGL);
-    } catch (err) {
-        use2D(/^textures limited/.test(err.message) ? 'this device has ' + err.message : 'its WebGL2 programs could not be built here', err);
+
+    // Kept in this browser: the visitor's choice, and "the 3D is running", taken away when the page is left or hidden: still
+    // there at the next visit, the browser or the computer stopped meanwhile
+    const store = {
+        get(k) { try { return localStorage.getItem('chicxulub-' + k); } catch (e) { return null; } },
+        set(k, v) { try { if (v === null) localStorage.removeItem('chicxulub-' + k); else localStorage.setItem('chicxulub-' + k, v); } catch (e) { /* no storage: not kept */ } }
+    };
+    let marked = false;            // by this page: a note left by a crash, or by another tab, is not touched
+    function markRunning() {
+        const on = !TESTS && !!(GLR || loading.on) && !document.hidden;
+        if (on !== marked) store.set('3d-running', on ? '1' : null);
+        marked = on;
     }
-    // The simplified 2D view, when WebGL2 cannot be used: on a new canvas, as one canvas has one kind of context only
+    document.addEventListener('visibilitychange', markRunning);
+    window.addEventListener('pageshow', markRunning);
+    window.addEventListener('pagehide', () => { if (marked) store.set('3d-running', null); marked = false; });
+
+    // ---- Buttons ----
+    for (const box of document.querySelectorAll('.quality')) {
+        box.innerHTML = Object.entries(QUALITIES).map(([k, [name, title]]) => '<button data-q="' + k + '" title="' + title + '">' + name + '</button>').join('');
+        box.addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            store.set('quality', b.dataset.q);
+            chosen = true;
+            setQuality(b.dataset.q);
+            // After a click with the mouse the button does not keep the focus: Space and Enter are START again
+            if (introOpen && e.detail > 0) $('intro').focus();
+        });
+    }
+    let chosen = false;            // by the visitor, now or at an earlier visit: the speed test does not change it
+    function showQuality() {
+        document.querySelectorAll('.quality button').forEach(b => {
+            b.classList.toggle('active', b.dataset.q === quality);
+            b.setAttribute('aria-pressed', b.dataset.q === quality);
+        });
+        lightControls();
+    }
+    function setQuality(q) {
+        const before = quality;
+        hideNotice();
+        if (q === 'high') LAND3.again();
+        if (q === before) return;
+        quality = q;
+        showQuality();
+        if (q === 'light') { if (GLR || loading.on) use2D(''); return; }
+        resize();
+        if (viewKey !== 'ground') loadMap();
+        // Between Standard and High: from the middle of the new levels, the frames then decide
+        if (GLR) rsReset(q === 'high' ? 2 : 0);
+    }
+
+    // =====================================================================
+    // The Light view: pictures made in advance from the 3D view, blended into each other (28.12.2026)
+    // =====================================================================
+    // light/LOCATION-SHAPE000.webp ... : w for wide windows (1600 x 900), p for upright ones (721 x 1281). LIGHT_TIMES: the
+    // simulated time of each (s). They were taken from the playback at its default pace, closer together where more
+    // happens. The first day before the impact stands for every day before it. Without its pictures a location falls back
+    // to the drawn 2D view (render)
+    const LIGHT_TIMES = {
+        albion: {
+            w: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.51,-23.15,-21.45,-19.87,-18.41,-17.05,-15.8,-14.64,-13.56,-12.56,-11.63,-10.77,-9.98,-9.24,-8.56,-7.92,-7.34,-6.79,-6.29,-5.82,-5.39,-4.98,-4.58,-4.18,-3.78,-3.38,-2.98,-2.58,-2.18,-1.78,-1.38,-0.98,-0.58,-0.18,0.02,0.22,0.52,0.92,1.32,1.72,2.12,2.52,2.92,3.32,3.72,4.32,4.92,5.53,6.21,6.97,7.82,8.78,9.85,11.05,12.17,13.65,15.31,17.17,19.25,22.43,26.12,30.43,35.44,41.27,48.06,55.86,65.86,75.86,85.86,99.86,114,128,142,156,170,184,198,212,226,240,254,268,282,296,310,324,338,352,366,380,394,408,422,436,450,464,478,492,506,520,534,548,562,576,590,604,618,632,646,660,674,688,711,735,759,783,807,831,855,879,903,927,969,993,1017,1041,1065,1089,1113,1137,1161,1185,1209,1233,1257,1281,1305,1329,1353,1377,1401,1425,1449,1473,1497,1521,1545,1569,1593,1617,1641,1665,1767,1791,1815,1840,1866,1894,1922,1952,1983,2016,2051,2087,2126,2166,2209,2255,2304,2471,2642,2904,3144,3374,3567,3946,4431,5021,5728,6693,8389,10789,10800],
+            p: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.51,-23.15,-21.86,-21.04,-19.49,-18.06,-17.05,-15.8,-14.64,-13.56,-12.56,-11.63,-10.77,-9.98,-9.24,-8.56,-7.92,-7.34,-6.79,-6.29,-5.82,-5.39,-4.98,-4.58,-4.18,-3.78,-3.38,-2.98,-2.58,-2.18,-1.78,-1.38,-0.98,-0.58,-0.18,0.02,0.22,0.62,1.02,1.42,1.82,2.22,2.62,3.02,3.42,3.82,4.42,5.02,5.64,6.33,7.11,7.98,8.95,10.04,11.27,12.64,14.18,15.9,17.83,21.59,26.12,31.61,36.81,42.87,49.93,57.86,67.86,77.86,87.86,102,116,130,144,158,172,186,200,214,228,242,256,270,284,298,312,326,340,354,368,382,396,410,424,438,452,466,480,494,508,524,538,552,566,580,594,608,622,636,650,666,682,708,735,759,789,819,846,870,894,1014,1056,1080,1104,1149,1206,1239,1263,1293,1341,1389,1431,1470,1503,1533,1587,1647,1767,1894,2051,2255,2535,2955,3355,3797,4304,4837,5379,6155,7400,9589,10800]
+        },
+        mexico: {
+            w: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.51,-22.71,-21.45,-19.87,-18.41,-17.05,-15.8,-14.64,-13.56,-12.56,-11.63,-10.77,-9.98,-9.24,-8.56,-7.92,-7.34,-6.79,-6.29,-5.82,-5.39,-4.98,-4.58,-4.18,-3.78,-3.38,-2.98,-2.58,-2.18,-1.78,-1.38,-0.98,-0.58,-0.18,0.02,0.22,0.62,1.02,1.42,1.82,2.22,2.62,3.02,3.42,3.82,4.42,5.02,5.64,6.33,7.11,7.98,8.95,10.04,11.27,12.64,14.18,15.9,17.83,21.59,26.12,31.61,38.24,46.26,55.86,65.86,75.86,85.86,104,118,132,146,160,174,188,202,216,230,244,258,272,286,300,314,328,342,356,370,384,448,462,476,514,590,670,774,825,852,897,1017,1137,1257,1377,1497,1617,1737,1860,2008,2198,2456,2831,3456,4149,4672,5155,5930,7020,8989,10800],
+            p: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.05,-22.71,-21.04,-19.49,-18.41,-17.05,-15.8,-14.64,-13.56,-12.56,-11.63,-10.77,-9.98,-9.24,-8.56,-7.92,-7.34,-6.79,-6.29,-5.82,-5.39,-4.98,-4.58,-4.18,-3.78,-3.38,-2.98,-2.58,-2.18,-1.78,-1.38,-0.98,-0.58,-0.18,0.02,0.22,0.62,1.02,1.42,1.82,2.22,2.62,3.02,3.42,3.82,4.42,5.02,5.64,6.33,7.11,7.98,8.95,10.04,11.27,12.64,14.18,15.9,17.83,21.59,26.12,31.61,38.24,46.26,55.86,65.86,75.86,85.86,130,148,162,176,190,204,218,232,246,260,274,288,302,316,330,344,358,372,386,432,456,470,498,534,600,680,789,909,1029,1149,1269,1389,1509,1629,1749,1873,2025,2220,2487,2879,3544,4263,4837,5379,6155,7400,9589,10800]
+        },
+        gulf: {
+            w: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.05,-22.28,-20.64,-19.13,-17.72,-16.41,-15.21,-14.09,-13.05,-12.09,-11.19,-10.37,-9.6,-8.89,-8.23,-7.62,-7.06,-6.54,-6.05,-5.6,-5.18,-4.78,-4.38,-3.98,-3.58,-3.18,-2.78,-2.38,-1.98,-1.58,-1.18,-0.78,-0.38,0.02,0.42,0.82,1.22,1.62,2.02,2.42,2.82,3.22,3.62,4.22,4.82,5.42,6.09,6.84,7.67,8.61,9.67,10.84,12.17,13.65,15.31,17.17,19.25,23.3,28.19,34.11,39.73,48.06,57.86,67.86,77.86,87.86,114,128,142,156,170,184,198,212,226,240,254,268,282,296,310,324,338,352,366,380,394,408,422,436,450,464,478,492,506,520,534,548,562,576,590,604,618,698,816,936,1056,1176,1296,1416,1536,1656,1776,1904,2064,2273,2561,2996,3521,4477,7832,8280,8427,8527,8608,8682,8754,8988,9114,9186,9258,9330,9402,9474,9636,9708,9780,9852,9924,9996,10068,10230,10311,10383,10455,10527,10599,10671,10842,10914,10986,11058,11130,11202,11274,11463,11598,11724,12057,12417,12777,13137,14400],
+            p: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.05,-22.28,-20.64,-19.13,-17.72,-16.41,-15.21,-14.09,-13.05,-12.09,-11.19,-10.37,-9.6,-8.89,-8.23,-7.62,-7.06,-6.54,-6.05,-5.6,-5.18,-4.78,-4.38,-3.98,-3.58,-3.18,-2.78,-2.38,-1.98,-1.58,-1.18,-0.78,-0.38,0.02,0.42,0.82,1.22,1.62,2.02,2.42,2.82,3.22,3.62,4.22,4.82,5.42,6.09,6.84,7.67,8.61,9.67,10.84,12.17,13.65,15.31,17.17,19.25,23.3,28.19,34.11,41.27,49.93,59.86,69.86,79.86,120,144,158,172,186,200,214,228,242,256,270,284,298,312,326,340,354,368,382,396,410,424,438,452,466,480,494,508,522,536,550,564,578,592,606,620,700,819,939,1059,1179,1299,1419,1539,1659,1779,1908,2069,2279,2569,3010,3456,4149,7614,8254,8412,8516,8599,8673,8745,9105,9177,9249,9321,9393,9465,9672,9744,9816,9888,9960,10032,10131,10329,10401,10473,10545,10617,10689,10905,10977,11049,11121,11202,11463,11661,11877,12237,12597,12957,13335,14400]
+        },
+        leo: {
+            w: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.05,-22.28,-20.64,-19.13,-17.72,-16.73,-15.5,-14.64,-13.56,-12.56,-11.63,-10.77,-9.98,-9.24,-8.56,-7.92,-7.34,-6.79,-6.29,-5.82,-5.39,-4.98,-4.58,-4.18,-3.78,-3.38,-2.98,-2.58,-2.18,-1.78,-1.38,-0.98,-0.58,-0.18,0.22,0.62,1.02,1.42,1.82,2.22,2.62,3.02,3.42,3.82,4.42,5.02,5.64,6.33,7.11,7.98,8.95,10.04,11.27,12.64,14.18,15.9,17.83,21.59,26.12,31.61,38.24,44.54,51.86,61.86,71.86,81.86,95.86,110,124,138,152,166,180,194,208,222,236,250,264,278,292,306,320,334,348,362,376,390,404,418,432,446,460,474,488,502,516,530,546,568,602,636,674,702,726,750,774,798,822,846,870,894,918,942,966,990,1014,1071,1104,1128,1248,1368,1488,1608,1728,1850,1995,2182,2433,2797,3394,4672,8389,10789,13460,32606,40678,78988,98543,122940,153376,191348,238720,297821,371553,463539,577167,697167,817167,937167,1057167,1177167,1297167,1417167,1537167,1657167,1777167,1897167,2017167,2137167,2257167,2377167,2497167,2592000],
+            p: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.05,-22.28,-20.64,-19.13,-17.72,-16.41,-15.21,-14.09,-13.3,-12.8,-11.86,-10.98,-10.17,-9.42,-8.72,-8.39,-7.77,-7.2,-6.66,-6.17,-5.71,-5.28,-4.88,-4.48,-4.08,-3.68,-3.28,-2.88,-2.48,-2.08,-1.68,-1.28,-0.88,-0.48,-0.08,0.32,0.72,1.12,1.52,1.92,2.32,2.72,3.12,3.52,4.12,4.72,5.32,5.97,6.71,7.53,8.45,9.48,10.64,11.93,13.13,14.73,16.52,18.53,22.43,27.14,32.84,39.73,48.06,57.86,67.86,77.86,87.86,102,116,130,144,158,172,186,200,214,228,242,256,270,284,298,312,326,340,354,368,386,404,422,440,458,476,494,512,530,548,568,586,612,634,656,678,698,720,744,768,792,816,840,864,888,912,936,960,996,1098,1122,1242,1362,1482,1602,1722,1843,1987,2171,2418,2775,3355,4571,8389,10789,13460,32606,40678,78988,98543,122940,153376,191348,238720,297821,371553,463539,577167,697167,817167,937167,1057167,1177167,1297167,1417167,1537167,1657167,1777167,1897167,2017167,2137167,2257167,2377167,2497167,2592000]
+        },
+        geo: {
+            w: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.05,-22.28,-20.64,-19.13,-17.72,-16.41,-15.21,-14.09,-13.05,-12.09,-11.19,-10.37,-9.6,-8.89,-8.23,-7.62,-7.06,-6.54,-6.05,-5.6,-5.18,-4.78,-4.38,-3.98,-3.58,-3.18,-2.78,-2.38,-1.98,-1.58,-1.18,-0.78,-0.38,0.02,0.42,0.82,1.22,1.62,2.02,2.42,2.82,3.22,3.62,4.22,4.82,5.42,6.09,6.84,7.67,8.61,9.67,10.84,12.17,13.65,15.31,17.17,19.25,23.3,28.19,34.11,41.27,49.93,59.86,69.86,79.86,160,240,320,400,480,560,640,729,849,969,1089,1209,1329,1449,1569,1689,1809,1944,2116,2342,2535,2955,3690,5545,15888,31717,39569,49365,61587,76834,95856,119587,149193,186129,232210,289699,361420,450898,562167,682167,802167,922167,1042167,1162167,1282167,1402167,1522167,1642167,1762167,1882167,2002167,2122167,2242167,2362167,2482167,2592000],
+            p: [-90000,-84600,-79200,-73800,-68400,-63000,-57600,-52200,-46800,-41400,-36000,-30600,-25200,-19800,-14400,-9000,-3600,-1800,-900,-420,-200,-110,-60,-55.6,-51.53,-47.75,-44.25,-41,-38,-35.21,-32.62,-30.23,-28.01,-25.95,-24.05,-22.28,-20.64,-19.13,-17.72,-16.41,-15.21,-14.09,-13.05,-12.09,-11.19,-10.37,-9.6,-8.89,-8.23,-7.62,-7.06,-6.54,-6.05,-5.6,-5.18,-4.78,-4.38,-3.98,-3.58,-3.18,-2.78,-2.38,-1.98,-1.58,-1.18,-0.78,-0.38,0.02,0.42,0.82,1.22,1.62,2.02,2.42,2.82,3.22,3.62,4.22,4.82,5.42,6.09,6.84,7.67,8.61,9.67,10.84,12.17,13.65,15.31,17.17,19.25,23.3,28.19,34.11,41.27,49.93,59.86,69.86,79.86,160,240,320,400,480,560,640,729,849,969,1089,1209,1329,1449,1569,1689,1809,1944,2116,2342,2535,2955,3690,5545,15888,31717,39569,49365,61587,76834,95856,119587,149193,186129,232210,289699,361420,450898,562167,682167,802167,922167,1042167,1162167,1282167,1402167,1522167,1642167,1762167,1882167,2002167,2122167,2242167,2362167,2482167,2592000]
+        }
+    };
+    const LIGHT = (() => {
+        const sets = {}, DAY = 86400, AT_ONCE = 4;      // pictures fetched at a time
+        let last = '', version = 0;
+        function current() {
+            const shape = W && W / H < 0.9 ? 'p' : 'w', key = locKey + '-' + shape;
+            if (!sets[key]) {
+                const times = (LIGHT_TIMES[locKey] || {})[shape] || [];
+                sets[key] = { key, times, img: [], state: [], open: 0, failed: 0, bad: !times.length, next: -1 };
+            }
+            return sets[key];
+        }
+        // The two pictures around t, and the share of the second
+        function place(s, t) {
+            const T = s.times;
+            if (t < T[0]) t += Math.ceil((T[0] - t) / DAY) * DAY;
+            let a = 0, b = T.length - 1;
+            if (t >= T[b]) return [b, b, 0];
+            while (b - a > 1) { const m = (a + b) >> 1; if (T[m] <= t) a = m; else b = m; }
+            return [a, b, clamp((slog(t) - slog(T[a])) / (slog(T[b]) - slog(T[a])), 0, 1)];
+        }
+        function fetchOne(s, i) {
+            const im = new Image();
+            s.state[i] = 1; s.open++;
+            im.onload = () => { s.open--; s.state[i] = 2; s.img[i] = im; version++; if (s === current()) order(s); };
+            im.onerror = () => {
+                s.open--; s.state[i] = 3; version++;
+                if (++s.failed > 2 && !s.img.some(Boolean)) { s.bad = true; console.warn('Pictures of the Light view not found: ' + s.key + '.'); lightControls(); }
+                else if (s === current()) order(s);
+            };
+            im.src = 'light/' + s.key + String(i).padStart(3, '0') + '.webp';
+        }
+        // What to fetch next: around the time shown, then every eighth one (for the timeline), then the rest. Only the first
+        // ones while the pop-up is open or the 3D is being prepared
+        function order(s) {
+            const n = s.times.length, a = s.at || 0, few = introOpen || quality !== 'light';
+            const next = () => {
+                for (let k = 0; k < (few ? 2 : 6); k++) if (a + k < n && !s.state[a + k]) return a + k;
+                if (few) return -1;
+                for (let k = 0; k < n; k += 8) if (!s.state[k]) return k;
+                for (let k = 0; k < n; k++) { const i = (a + k) % n; if (!s.state[i]) return i; }
+                return -1;
+            };
+            for (let i; !s.bad && s.open < AT_ONCE && (i = next()) >= 0;) fetchOne(s, i);
+        }
+        // Unpacked ahead by the browser, so that the playback does not wait for it. (Not with createImageBitmap: it crashed
+        // Chromium after some hundred pictures, 28.12.2026)
+        function ahead(s, i) {
+            const im = s.img[i];
+            if (im && im.decode) im.decode().catch(() => {});
+        }
+        // The nearest picture that is there
+        function near(s, i) {
+            for (let d = 0; d < s.times.length; d++) { if (s.img[i - d]) return i - d; if (s.img[i + d]) return i + d; }
+            return -1;
+        }
+        function put(im, alpha) {
+            const w = canvas.width, h = canvas.height, k = Math.max(w / im.width, h / im.height), pw = im.width * k, ph = im.height * k;
+            ctx.globalAlpha = alpha;
+            // Cut to the window; on the ground more from the sky than from the landscape
+            ctx.drawImage(im, (w - pw) / 2, (h - ph) * (viewKey === 'ground' ? 0.7 : 0.5), pw, ph);
+        }
+        return {
+            get version() { return version; },
+            on: () => quality === 'light' && !current().bad,
+            // Draws the picture for the time shown; false: nothing to show (yet)
+            draw() {
+                const s = current();
+                if (s.bad) return false;
+                let [a, b, f] = place(s, ui.t);
+                s.at = a;
+                order(s);
+                if (!s.img[a] || !s.img[b]) { a = b = near(s, a); f = 0; if (a < 0) return false; }
+                f = Math.round(f * 48) / 48;           // small steps cannot be seen: fewer pictures to draw
+                const now = [s.key, a, b, f, canvas.width, canvas.height].join();
+                if (now === last) return true;
+                if (s.next !== b + 1) { s.next = b + 1; ahead(s, b + 1); }
+                last = now;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                put(s.img[a], 1);
+                if (f > 0) put(s.img[b], f);
+                ctx.globalAlpha = 1;
+                return true;
+            },
+            waiting: () => !current().bad,
+            fresh() { last = ''; }
+        };
+    })();
+    // Looking around, zoom and Auto-track need the 3D view (or the drawn one)
+    function lightControls() {
+        const on = LIGHT.on();
+        if (on) { setView('site'); setSlider('fov', fovDefault()); }
+        document.body.classList.toggle('light-pictures', on);
+        const fov = $('fov');
+        for (const el of [$('btnTrack'), fov, fov.closest('.slider').querySelector('.r-btn')]) {
+            el.disabled = on;
+            if (on) { if (el.dataset.t === undefined) el.dataset.t = el.title; el.title = 'Not in Light'; } else if (el.dataset.t !== undefined) { el.title = el.dataset.t; delete el.dataset.t; }
+        }
+        fov.closest('.slider').classList.toggle('off', on);
+    }
+
+    // ---- Speed test ----
+    // Small jobs that double in size, until one takes 12 ms: a slow graphics card never gets a large one. The score is in
+    // million steps per ms: 35 on a MacBook Pro M4, 2 without a graphics card. The limits are estimates, to be checked on
+    // more machines
+    const Q_HIGH = 20, Q_STANDARD = 7;
+    let tested = false;
+    function measureSpeed() {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        if (!gl || !gl.getExtension('EXT_color_buffer_float') || gl.getParameter(gl.MAX_TEXTURE_SIZE) < LAND_W) return -1;
+        const p = gl.createProgram(), S = 256, px = new Uint8Array(4), rb = gl.createRenderbuffer();
+        for (const [type, src] of [[gl.VERTEX_SHADER, `#version 300 es
+void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }`], [gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;
+uniform int n;
+out vec4 o;
+void main() {
+    vec3 q = gl_FragCoord.xyz * 0.01;
+    for (int i = 0; i < n; i++) q = fract(sin(q.yzx * 1.7 + q) * 43.7 + sqrt(abs(q.zxy)));
+    o = vec4(q, 1.0);
+}`]]) {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            gl.attachShader(p, s);
+        }
+        gl.linkProgram(p);
+        gl.useProgram(p);
+        const u = gl.getUniformLocation(p, 'n');
+        gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, S, S);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+        gl.viewport(0, 0, S, S);
+        const run = n => {
+            const t = performance.now();
+            gl.uniform1i(u, n);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);     // waits for the result
+            return performance.now() - t;
+        };
+        run(1); run(1);
+        let n = 4, ms = 0;
+        for (;; n *= 2) {
+            ms = Math.min(run(n), run(n));
+            if (ms > 12 || n >= 16384) break;
+        }
+        const ok = !gl.getError() && !gl.isContextLost(), lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+        return ok ? S * S * n / Math.max(ms, 0.1) / 1e6 : 0;
+    }
+    function speedTest() {
+        if (tested || TESTS) return;
+        tested = true;
+        let score = 0;
+        try { score = measureSpeed(); } catch (e) { console.warn('Speed test failed.', e); }
+        if (score < 0) {
+            $('qScore').textContent = '3D not available';
+            document.querySelectorAll('.quality button:not([data-q="light"])').forEach(b => { b.disabled = true; b.title = 'Not available in this browser'; });
+            $('qInfo').textContent = 'This browser cannot show the 3D view.';
+            setQuality('light');
+            return;
+        }
+        $('qScore').textContent = 'speed test ' + (score < 10 ? score.toFixed(1) : score.toFixed(0));
+        console.log('Speed test: ' + score.toFixed(1));
+        if (chosen) return;
+        const phone = window.matchMedia('(pointer: coarse)').matches;
+        setQuality(score < Q_STANDARD ? 'light' : score < Q_HIGH || phone ? 'standard' : 'high');
+    }
+    // At load: the choice of the last visit; Light if the 3D was still running when that visit ended (no speed test then)
+    function startQuality() {
+        $('qInfo').textContent = '3D is heavy on the graphics card. On an older computer or phone, choose Light.';
+        if (TESTS) {
+            quality = 'high';
+            showQuality();
+            try {
+                GLR = runAll(glSteps(canvas));
+                if (!GLR) use2D('this browser lacks WebGL2 with float render targets');
+                else if (window.PALEOMAP) loadMap();
+            } catch (err) { use2D(loadError(err), err); }
+            return;
+        }
+        ctx = canvas.getContext('2d');
+        const last = store.get('quality');
+        if (store.get('3d-running')) {
+            store.set('3d-running', null);
+            store.set('quality', 'light');       // or the next visit would try the same again
+            chosen = tested = true;
+            $('qScore').textContent = 'no speed test';
+            $('qInfo').textContent = 'The 3D view stopped unexpectedly last time, so Light is selected.';
+        } else if (last in QUALITIES) { quality = last; chosen = true; }
+        showQuality();
+    }
+
+    // ---- Messages ----
+    function notice(text, buttons) {
+        $('noticeText').textContent = text;
+        $('noticeBtns').replaceChildren(...buttons.map(([label, f]) => {
+            const b = document.createElement('button');
+            b.textContent = label;
+            b.addEventListener('click', () => { hideNotice(); f(); });
+            return b;
+        }));
+        $('notice').hidden = false;
+    }
+    function hideNotice() { $('notice').hidden = true; }
+    // Below 20 fps at the lowest resolution: the next lighter choice is offered, once for each
+    const offered = {};
+    function tooSlowHere() {
+        if (offered[quality]) return;
+        offered[quality] = true;
+        const to = quality === 'high' ? 'standard' : 'light';
+        notice('The 3D view is slow on this device.', [['Use ' + QUALITIES[to][0], () => { store.set('quality', to); setQuality(to); }], ['Keep ' + QUALITIES[quality][0], () => {}]]);
+    }
+
+    // ---- The 3D made ready ----
+    // What the current location still needs: [steps, how many (about, for the progress line)]
+    const loading = { on: false, settle: false, id: 0, old: null, gl: null, frames: 0 };
+    function nextNeed() {
+        const g = GLR;
+        if (!g) return [glSteps(canvas), 40];
+        if (viewKey === 'ground') {
+            if (landKey === 'gulf' && !g.gulf) return [gulfSteps(g), 12];
+            return LAND3.missing(g) ? [LAND3.steps(g), 75] : null;
+        }
+        if (viewKey === 'crater') return g.pCrater && g.pPointsSpace ? null : [spaceSteps(g, 'pCrater', FS_CRATER), 2];
+        return g.pSpace && g.pPointsSpace ? null : [spaceSteps(g, 'pSpace', FS_SPACE), 2];
+    }
+    function* spaceSteps(g, name, fs) {
+        if (!g[name]) g[name] = yield* g.programSteps(VS_FULL, fs);
+        if (!g.pPointsSpace) g.pPointsSpace = yield* g.programSteps(VS_POINTS_SPACE, FS_POINTS);
+    }
+    // True while something has to be made ready first
+    function ensure3D() {
+        if (TESTS || introOpen || quality === 'light') return false;
+        if (loading.on && !loading.settle) return true;
+        if (GLR && !nextNeed()) return false;     // (also asked while settling: the location may have changed)
+        load3D();
+        return true;
+    }
+    const pause = ms => new Promise(ok => setTimeout(ok, ms));
+    // Until the graphics card has done all it was given, or compiled the program p
+    async function gpuDone(gl, p) {
+        const par = p && gl.getExtension('KHR_parallel_shader_compile');
+        const sync = par ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        for (;;) {
+            await pause(0);
+            if (gl.isContextLost()) throw new Error('graphics context lost');
+            if (par ? gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR) : gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED) break;
+        }
+        if (sync) gl.deleteSync(sync);
+    }
+    const loadError = err => /^textures limited/.test(err.message) ? 'this device has ' + err.message : 'its 3D could not be made ready here';
+    async function load3D() {
+        const id = ++loading.id, fresh = !GLR, t0 = performance.now(), stale = () => id !== loading.id;
+        Object.assign(loading, { on: true, settle: false, frames: 0 });
+        markRunning();
+        hideNotice();
+        $('loadBar').style.width = '0';
+        $('loadLight').hidden = true;
+        $('load3d').classList.toggle('cover', fresh && !LIGHT.draw());     // nothing to show meanwhile
+        $('load3d').hidden = false;
+        // The new canvas goes under the old one, which keeps the 2D picture until the 3D one is ready
+        if (fresh) {
+            const c = canvas.cloneNode(false);
+            loading.old = canvas;
+            canvas.style.pointerEvents = 'none';
+            canvas.before(c);
+            canvas = c;
+            bindSky();
+            c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (c === canvas && !loading.on) lost3D(); });
+        }
+        let slowest = 0, steps = 0;
+        try {
+            await pause(30);                       // the progress line first
+            if (stale()) return;
+            for (let need; (need = nextNeed());) {
+                const [gen, about] = need, base = !GLR;
+                for (let k = 1; ; k++) {
+                    const t = performance.now(), r = gen.next();
+                    if (r.done) {
+                        if (base) {
+                            if (!r.value) throw new Error('no WebGL2');
+                            GLR = r.value;
+                            Object.assign(adapt, { measured: null, measuredGen: 0, usedGen: -1 });
+                            if (viewKey !== 'ground') loadMap();
+                        }
+                        break;
+                    }
+                    const gl = GLR ? GLR.gl : (loading.gl = canvas.getContext('webgl2'));
+                    await gpuDone(gl, r.value instanceof WebGLProgram ? r.value : null);
+                    if (stale()) return;
+                    steps++;
+                    slowest = Math.max(slowest, performance.now() - t);
+                    $('loadBar').style.width = Math.min(98, 100 * k / about).toFixed(0) + '%';
+                    if (performance.now() - t0 > 6000) $('loadLight').hidden = false;
+                    if (performance.now() - t > 100) await pause(50);      // a slow card: the rest of the system gets its turn
+                    if (stale()) return;
+                }
+            }
+            if (fresh) await findScale(stale);
+            if (stale()) return;
+            if (fresh && loading.shown) snapAdaptation(true);
+            console.log('3D ready: ' + steps + ' steps, ' + (performance.now() - t0).toFixed(0) + ' ms, longest ' + slowest.toFixed(0) + ' ms, render scale ' + renderScale());
+            loading.settle = true;                 // the frame loop goes on from here: settle3D
+        } catch (err) {
+            if (stale()) return;
+            const lost = canvas.getContext('webgl2'), dead = !lost || lost.isContextLost();
+            if (fresh || dead) {
+                use2D(dead && lost ? 'the graphics card stopped the 3D' : loadError(err), err);
+                notice('The 3D view could not be made ready on this device. The Light view is shown.', [['OK', () => {}]]);
+            } else { endLoading(); drawFailed(err); }
+        }
+    }
+    // The first frames, at the lowest resolution, then as high as the time they take allows
+    async function findScale(stale) {
+        const g = GLR, gl = g.gl, px = new Uint8Array(4), last = (rsReset(0), RS_LEVELS.length - 1), S = computeState(model, ui.t);
+        resize();
+        RS.i = last;
+        updateCamera(S, 0);
+        updateAdaptation(S, 0, 0);
+        const draw = () => renderGL(g, S), over = () => stale() || nextNeed();      // (a new location: ensure3D sees to it)
+        if (over()) return;
+        draw(); await gpuDone(gl); if (over()) return;
+        const t = performance.now();
+        draw(); await gpuDone(gl); if (over()) return;
+        if (performance.now() - t > 60) return;    // slow: it stays there
+        for (let k = 0; k < 4; k++) {
+            let ms = 1e9;                          // the best of three: the first ones at a new size are slower
+            for (let i = 0; i < 3; i++) {
+                const t1 = performance.now();
+                draw();
+                gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+                ms = Math.min(ms, performance.now() - t1);
+            }
+            let j = 0;
+            while (j < RS.i && rsArea(j) / rsArea(RS.i) * ms > RS_TARGET_MS) j++;
+            if (j >= RS.i) break;
+            RS.i = j;
+        }
+    }
+    // Still, at the right exposure, before it is shown
+    function settle3D(dtw) {
+        const S = computeState(model, ui.t);
+        try {
+            updateCamera(S, dtw);
+            updateAdaptation(S, dtw, 0);
+            renderGL(GLR, S);
+        } catch (err) {
+            endLoading();
+            if (GLR.gl.isContextLost()) lost3D(); else drawFailed(err);
+            return;
+        }
+        if (++loading.frames > 1 && !adapt.snap) endLoading();
+    }
+    function endLoading() {
+        loading.id++;
+        loading.on = loading.settle = false;
+        loading.shown = true;
+        loading.gl = null;
+        if (loading.old) { loading.old.remove(); loading.old = null; }
+        $('load3d').hidden = true;
+        lastTime = performance.now();
+        markRunning();
+    }
+    $('loadLight').addEventListener('click', () => { store.set('quality', 'light'); chosen = true; setQuality('light'); });
+
+    // The 2D view: Light, or when the 3D cannot be used (why): on a new canvas, as one canvas has one kind of context only.
+    // The 3D is given up completely, with its graphics memory
     function use2D(why, err) {
+        const gl = GLR ? GLR.gl : loading.gl;
         GLR = null;
         noGL = why;
-        console.warn('Using the simplified 2D view: ' + why + '.', err || '');
+        if (why) console.warn('Using the simplified 2D view: ' + why + '.', err || '');
         const fresh = canvas.cloneNode(false);
         canvas.replaceWith(fresh);
         canvas = fresh;
         ctx = canvas.getContext('2d');
-        if (skyBound) bindSky();
+        LIGHT.fresh();
+        octx.setTransform(1, 0, 0, 1, 0, 0);
+        octx.clearRect(0, 0, overlay.width, overlay.height);
+        if (skyBound) { touches.clear(); restartGesture(); bindSky(); }
+        const lose = gl && !gl.isContextLost() && gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+        LAND3.reset();
+        quality = 'light';
+        showQuality();
+        if (!TESTS) { endLoading(); resize(); }
+    }
+    // The browser took the 3D away (graphics card reset, long sleep). Not loaded again by itself: it could fail again and again
+    function lost3D() {
+        if (!GLR) return;
+        if (!document.hidden) store.set('quality', 'light');
+        use2D('the graphics card stopped the 3D');
+        notice('The graphics card stopped the 3D view. The Light view is shown; Quality, in the panel, brings the 3D back.', [['OK', () => {}]]);
     }
     // Drawing failed (a shader this device does not take): the location is switched off, back to Albion; if Albion itself
     // fails, the 2D view. Without this the page would stop with no message
@@ -9909,7 +10462,11 @@ void main() {
     const drawnAs = key => PRESETS[key].view === 'ground' ? PRESETS[key].land : PRESETS[key].view === 'crater' ? 'crater' : 'orbit';
     function drawFailed(err) {
         const now = viewKey === 'ground' ? landKey : viewKey === 'crater' ? 'crater' : 'orbit';
-        if (now === 'albion') { use2D('drawing failed on this device', err); return; }
+        if (now === 'albion') {
+            use2D('drawing failed on this device', err);
+            notice('The 3D view cannot be drawn on this device. The Light view is shown.', [['OK', () => {}]]);
+            return;
+        }
         const off = LOC_ORDER.filter(k => drawnAs(k) === now);
         locNote = 'Not available on this device: ' + off.map(k => PRESETS[k].name).join(', ');
         console.warn(locNote, err);
@@ -9920,32 +10477,23 @@ void main() {
         }
         applyPreset('albion');
     }
-    // The map of the orbit views (paleomap.js, 1 MB) is loaded the first time one of them is wanted (22.12.2026)
+    // The map of the orbit views (paleomap.js, 1 MB) is loaded the first time one of them is wanted (22.12.2026), once; each
+    // new 3D view then takes it
     let mapAsked = false;
     function loadMap() {
-        if (mapAsked || !GLR) return;
+        if (quality === 'light') return;
+        if (window.PALEOMAP) {
+            if (GLR && !GLR.mapAsked) { GLR.mapAsked = true; GLR.useMap(); }
+            return;
+        }
+        if (mapAsked) return;
         mapAsked = true;
-        const use = () => { if (GLR && window.PALEOMAP) GLR.useMap(); };
-        if (window.PALEOMAP) { use(); return; }
         const s = document.createElement('script');
         s.src = 'paleomap.js';
-        s.onload = use;
+        s.onload = loadMap;
         s.onerror = () => { mapAsked = false; s.remove(); console.warn('paleomap.js could not be loaded: plain sea drawn, tried again at the next orbit view.'); };
         document.head.appendChild(s);
     }
-    if (window.PALEOMAP) loadMap();     // already there: put in by the test scripts (dev/)
-    // Lost WebGL context (GPU reset, long sleep; audit M2, 16.11.2026): stop rendering, say so in the HUD, and
-    // reload the page once the browser restores the context (the time and the slider values are not kept)
-    let glLost = false;
-    if (GLR) {
-        canvas.addEventListener('webglcontextlost', e => {
-            e.preventDefault();
-            glLost = true;
-            console.warn('WebGL context lost: waiting for the browser to restore it.');
-        });
-        canvas.addEventListener('webglcontextrestored', () => location.reload());
-    }
-
     // =====================================================================
     // HUD
     // =====================================================================
@@ -10061,8 +10609,7 @@ void main() {
         if (m.velClamped) notes.push(['Speed', 'Below escape speed: ' + V_MIN_MODEL + ' km/s used (minimum for a body from space)']);
         if (ui.comet) notes.push(['Comet', 'Hypothetical: ruthenium isotopes indicate an asteroid']);
         if (locNote) notes.push(['Location', locNote]);
-        if (!GLR) notes.push(['Display', 'Simplified 2D view: ' + noGL]);
-        else if (glLost) notes.push(['Display', 'Graphics context lost - waiting to restore']);
+        if (!GLR && noGL) notes.push(['Display', 'Simplified 2D view: ' + noGL]);
         const html = notes.map(n => '<div' + (n[0] === 'Location' || n[0] === 'Display' ? ' class="device"' : '') + '><span class="k">' + n[0] + '</span>' + n[1] + '</div>').join('');
         if (html !== lastNotices) { hud.notices.innerHTML = html; lastNotices = html; }
 
@@ -10150,7 +10697,7 @@ void main() {
     function bindSky() {
         skyBound = true;
         canvas.addEventListener('pointerdown', e => {
-            if (e.button !== 0) return;
+            if (e.button !== 0 || LIGHT.on()) return;
             touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
             canvas.setPointerCapture(e.pointerId);
             restartGesture();
@@ -10183,6 +10730,7 @@ void main() {
         canvas.addEventListener('lostpointercapture', endTouch);
         canvas.addEventListener('wheel', e => {
             e.preventDefault();
+            if (LIGHT.on()) return;
             zoomTo(params.fov * Math.exp(e.deltaY * 0.001));
         }, { passive: false });
     }
@@ -10281,7 +10829,10 @@ void main() {
     //   then doubles, up to 64 s);
     // - a step down that did not help (CPU limit, 30 fps cap in Low Power Mode) is undone, and no step down
     //   is tried for 30 s (doubling each time, up to 240 s).
-    const RS_LEVELS = [1, 0.85, 0.72, 0.6, 0.5];   // linear scale; pixel count 100, 72, 52, 36, 25 %
+    // Linear scale; pixel count 100, 72, 52, 36, 25, 12 % in High, 36, 25, 18, 12, 8 % in Standard (28.12.2026). load3D
+    // starts at the last level and goes up as far as the measured frames allow
+    const RS_HIGH = [1, 0.85, 0.72, 0.6, 0.5, 0.35], RS_STANDARD = [0.6, 0.5, 0.42, 0.35, 0.28];
+    let RS_LEVELS = RS_HIGH;
     const RS_SLOW_MS = 19, RS_FAST_MS = 17.5, RS_TARGET_MS = 13;
     const RS = {
         i: 0,             // current level
@@ -10294,8 +10845,15 @@ void main() {
         downFrom: null,   // { i, ms } before the steps down, to check that they helped
         cool: 0,          // seconds without steps down
         coolLen: 30,      // next cool-down after a step down that did not help
-        canvasW: 0, canvasH: 0
+        canvasW: 0, canvasH: 0,
+        stall: 0,         // frames longer than 250 ms in a row
+        slowS: 0          // seconds below 20 fps at the lowest level (tooSlowHere)
     };
+    // A new 3D view or another quality: measured from the start, at the level given
+    function rsReset(i) {
+        RS_LEVELS = quality === 'standard' ? RS_STANDARD : RS_HIGH;
+        Object.assign(RS, { i, dt: [], hold: 1.5, fast: 0, wait: 4, tryFrom: -1, downFrom: null, cool: 0, coolLen: 30, stall: 0, slowS: 0 });
+    }
     function renderScale() { return RS.force || RS_LEVELS[RS.i]; }
     function rsSet(i, why) {
         if (i === RS.i) return;
@@ -10309,8 +10867,14 @@ void main() {
     function updateRenderScale(rawS) {
         if (!GLR || RS.force) return;
         const ms = rawS * 1000;
-        // Window resized, tab hidden or a long stall: start measuring again
-        if (canvas.width !== RS.canvasW || canvas.height !== RS.canvasH || ms > 250) {
+        const last = RS_LEVELS.length - 1;
+        // Window resized, tab hidden or a long stall: start measuring again. Two frames longer than 250 ms in a row are no
+        // stall but a graphics card far too slow for this level: straight to the lowest one (until 28.12.2026 they were
+        // all taken for stalls, so the slowest machines stayed at full resolution)
+        const resized = canvas.width !== RS.canvasW || canvas.height !== RS.canvasH;
+        RS.stall = ms > 250 && !resized ? RS.stall + 1 : 0;
+        if (RS.stall > 1 && RS.i < last) { RS.tryFrom = -1; RS.downFrom = null; rsSet(last, 'frames ' + ms.toFixed(0) + ' ms'); RS.hold = 0; RS.wait = 64; return; }
+        if (resized || (ms > 250 && RS.stall < 2)) {
             RS.canvasW = canvas.width; RS.canvasH = canvas.height;
             RS.dt.length = 0;
             RS.hold = Math.max(RS.hold, 0.5);
@@ -10320,9 +10884,12 @@ void main() {
         RS.dt.push(ms);
         RS.cool = Math.max(0, RS.cool - rawS);
         if (RS.hold > 0) { RS.hold -= rawS; return; }
-        if (RS.dt.length < 30) return;
-        const last = RS_LEVELS.length - 1;
-        const mean = RS.dt.reduce((a, b) => a + b, 0) / RS.dt.length;
+        // 30 frames, or a second of slow ones (5 at least)
+        const sum = RS.dt.reduce((a, b) => a + b, 0);
+        if (RS.dt.length < 30 && !(RS.dt.length >= 5 && sum > 1000)) return;
+        const mean = sum / RS.dt.length;
+        RS.slowS = RS.i === last && mean > 50 && !LAND3.inUse(GLR) ? RS.slowS + rawS : 0;
+        if (RS.slowS > 4) tooSlowHere();
         const slow = mean > RS_SLOW_MS;
         if (RS.tryFrom >= 0) {                    // result of a try upwards
             const from = RS.tryFrom;
@@ -10331,7 +10898,7 @@ void main() {
             RS.wait = 4;
         }
         if (slow) {
-            if (RS.downFrom && mean > 0.9 * RS.downFrom.ms) {   // the steps down did not help
+            if (RS.downFrom && mean > 0.9 * RS.downFrom.ms && mean < 60) {   // the steps down did not help
                 const back = RS.downFrom.i;
                 RS.downFrom = null; RS.cool = RS.coolLen; RS.coolLen = Math.min(RS.coolLen * 2, 240);
                 rsSet(back, 'lower scale did not help, ' + mean.toFixed(1) + ' ms');
@@ -10358,9 +10925,9 @@ void main() {
     // ones let the luminance read, which runs a frame or two late, see the final picture)
     const STILL_N = 4, still = { sig: [], n: 0 };
     function nothingNew() {
-        if (ui.playing || (GLR && !glLost && adapt.snap)) { still.n = 0; return false; }
+        if (ui.playing || (GLR && adapt.snap)) { still.n = 0; return false; }
         const sig = [ui.t, animTime, cam.yaw, cam.pitch, params.fov, model, viewKey, landKey, ui.view, ui.controlsHidden,
-            ui.realTime, $('speed').value, W, H, DPR, canvas, renderScale(), adapt.L, GLR && GLR.mapOn, glLost, locNote];
+            ui.realTime, $('speed').value, W, H, DPR, canvas, renderScale(), adapt.L, GLR && GLR.mapOn, quality, locNote, LIGHT.version];
         still.n = sig.every((v, i) => v === still.sig[i]) ? still.n + 1 : 0;
         still.sig = sig;
         return still.n > STILL_N;
@@ -10368,11 +10935,34 @@ void main() {
     document.addEventListener('visibilitychange', () => { still.n = 0; });     // drawn again when the page comes back
 
     let tShown = ui.t;             // time of the last frame drawn
+    // Never more than two frames waiting at the graphics card, and one only where it is slow (28.12.2026): the browser and the
+    // system need it too, and freeze with it. A skipped frame is not counted: the next one covers the time of both
+    const queue = [];
+    function gpuBusy(now) {
+        const gl = GLR.gl;
+        while (queue.length && (queue[0].gl !== gl || gl.getSyncParameter(queue[0].sync, gl.SYNC_STATUS) === gl.SIGNALED)) {
+            const q = queue.shift();
+            if (q.gl === gl) gl.deleteSync(q.sync);
+        }
+        return queue.length > 1 || (queue.length === 1 && now - queue[0].t > 40);
+    }
     function frame(now) {
+        if (GLR && !TESTS) {
+            if (GLR.gl.isContextLost()) lost3D();
+            else if (gpuBusy(now)) { requestAnimationFrame(frame); return; }
+        }
         // Elapsed wall time, so real time stays real at low frame rates; long gaps (hidden tab) are skipped
         const raw = (now - lastTime) / 1000;
         const dtw = raw > 1 ? 1 / 60 : Math.max(0, raw);
         lastTime = now;
+        // The 3D being prepared: time stands still, the picture stays
+        if (loading.old) $('load3d').classList.toggle('cover', !LIGHT.draw());
+        if (loading.on && !loading.settle || ensure3D()) { requestAnimationFrame(frame); return; }
+        if (loading.settle) {
+            settle3D(Math.max(dtw, 0));
+            requestAnimationFrame(frame);
+            return;
+        }
         if (ui.playing) animTime += dtw;
         // Time moved while paused (slider, arrow keys): the exposure goes to the new picture's level
         if (!ui.playing && ui.t !== tShown) snapAdaptation(true);
@@ -10385,24 +10975,23 @@ void main() {
         updateCamera(S, dtw);
         updateShake(S, dtw);
         if (GLR) {
-            // Lost context: no rendering and no luminance read until the reload. The context can be lost before its
-            // event arrives, or during a frame (renderGL then throws, which would stop the frame loop)
-            if (!glLost && GLR.gl.isContextLost()) glLost = true;
-            if (!glLost) {
-                updateAdaptation(S, dtw, ui.t - tPrev);
-                updateRenderScale(Math.max(0, raw));
-                try { renderGL(GLR, S); }
-                catch (err) { if (GLR.gl.isContextLost()) glLost = true; else drawFailed(err); }
-            }
+            updateAdaptation(S, dtw, ui.t - tPrev);
+            updateRenderScale(Math.max(0, raw));
+            // (the context can be lost during a frame: renderGL then throws, which would stop the frame loop)
+            try {
+                renderGL(GLR, S);
+                if (!TESTS) { const gl = GLR.gl; queue.push({ gl, sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t: now }); gl.flush(); }
+            } catch (err) { if (GLR.gl.isContextLost()) lost3D(); else drawFailed(err); }
             drawOverlay(S);
         } else {
-            render(S);
+            if (!LIGHT.draw()) { if (LIGHT.waiting()) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); } else render(S); }
         }
         if (!ui.controlsHidden) updateHUD(S);
         window.chicxulubState = S;
         requestAnimationFrame(frame);
     }
 
+    startQuality();
     ui.controlsHidden = true;      // the page starts in cinematic mode: controls hidden (16.12.2026)
     resize();
     onParamsChanged();
@@ -10412,8 +11001,8 @@ void main() {
     setControls(false);            // cinematic mode at load (the body already has the class, so nothing flashes)
     lastTime = performance.now();
     requestAnimationFrame(frame);
-    // The Gulf in 3D, made ahead while the page waits (not while it plays: some steps take 0.2 s), so that the Gulf button answers at once
-    if (GLR) { const ahead = () => { if (ui.playing) setTimeout(ahead, 1000); else if (!glLost && LAND3.idle(GLR)) setTimeout(ahead, 30); }; setTimeout(ahead, 1500); }
+    // The speed test, once the pop-up is on the screen
+    requestAnimationFrame(() => setTimeout(speedTest, 60));
     </script>
 </body>
 </html>
