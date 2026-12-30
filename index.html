@@ -225,9 +225,9 @@
             background: #1a1a1a;
         }
 
-        /* Play and Real time: the same size as Exit and Reset (the user, 20.12.2026). Their width is Exit's: half of
+        /* Play and Real time: the same size as Home and Reset (the user, 20.12.2026). Their width is Home's: half of
            the panel's end row = (panel width - 1 px border - 2 x 20 px padding - 8 px gap) / 2; keep it in step
-           with .panel, .panel-body and .end-row. Height 28 px = Exit's 7 px padding x 2 + its line + its border */
+           with .panel, .panel-body and .end-row. Height 28 px = Home's 7 px padding x 2 + its line + its border */
         #play, #realtime {
             width: calc((var(--panel-w) - 49px) / 2);
             height: 28px;
@@ -325,7 +325,7 @@
             gap: 14px;
         }
 
-        /* Exit and Sources: links drawn as buttons, in the end row above Reset */
+        /* Home and Sources: links drawn as buttons, in the end row above Reset */
         .exit-link {
             display: block;
             padding: 7px 4px;
@@ -388,13 +388,13 @@
             flex-direction: column;
         }
         .panel-body > * { flex-shrink: 0; }
-        /* Exit and Reset all: one row at the bottom of the column, half the width each (the user, 17.12.2026) */
-        /* Exit and Sources on one row, Reset below across both (the user, 21.12.2026); the columns stay half the width,
-           so Play and Real time keep Exit's width */
+        /* Home and Reset all: one row at the bottom of the column, half the width each (the user, 17.12.2026) */
+        /* Home and Sources on one row, Reset below across both (the user, 21.12.2026); the columns stay half the width,
+           so Play and Real time keep Home's width */
         .panel-body > .end-row { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .end-row > * { min-width: 0; white-space: nowrap; }
         .end-row > .reset-all { grid-column: 1 / -1; }
-        .panel-version { margin-top: 12px; font-size: 11px; text-align: center; color: #808080; }   /* same number as .intro-version */
+        .panel-version { margin-top: 12px; font-size: 11px; line-height: 1.5; text-align: center; color: #808080; }   /* same number as .intro-version */
         .panel-body > #sliders { margin-bottom: 18px; }
 
         .panel-body::-webkit-scrollbar { width: 4px; }
@@ -568,8 +568,9 @@
         .info h2:first-child { margin-top: 0; }
 
         /* QR code to the home page, top of the info panel (pteroscillator standard, 21.12.2026) */
-        .info .qr { display: block; width: 160px; height: 160px; margin: 0 auto 24px; }
-        .info .qr + h2 { margin-top: 0; }
+        .info .qr-link { display: block; width: 160px; margin: 0 auto 24px; }
+        .info .qr { display: block; width: 160px; height: 160px; }
+        .info .qr-link + h2 { margin-top: 0; }
 
         .info p { margin-bottom: 6px; }
 
@@ -811,7 +812,7 @@
                 border-color: #6b6b6b;
                 background: #0b0b0b;
             }
-            .info .qr + h2, .info .keys { display: none; }      /* no keyboard on a phone */
+            .info .qr-link + h2, .info .keys { display: none; }      /* no keyboard on a phone */
 
             /* Start pop-up */
             .intro .keys { display: none; }
@@ -863,7 +864,7 @@
 
         <div class="info" id="info" role="region" aria-label="Information" tabindex="-1">
             <div class="info-bar"><button id="infoClose">Close</button></div>     <!-- phones only -->
-            <img src="pteroscillator-QRcode.svg" class="qr" width="160" height="160" alt="QR code to pteroscillator.github.io">
+            <a class="qr-link" href="https://pteroscillator.github.io/"><img src="pteroscillator-QRcode.svg" class="qr" width="160" height="160" alt="QR code to pteroscillator.github.io"></a>
             <h2>Keyboard</h2>
             <div class="keys">
                 <span class="k"><kbd>SPACE</kbd></span><span class="sep">:</span><span class="d">play / pause</span>
@@ -967,7 +968,7 @@
             </div>
             <button id="introPlay">START</button>
             <div class="intro-locs"></div>     <!-- buttons made from PRESETS -->
-            <div class="intro-version">v0.5.3</div>
+            <div class="intro-version">v0.5.4</div>
         </div>
     </div>
 
@@ -1003,11 +1004,11 @@
             </div>
 
             <div class="end-row">
-                <a href="https://pteroscillator.github.io/" class="exit-link">Exit</a>
+                <a href="https://pteroscillator.github.io/" class="exit-link">Home</a>
                 <a href="sources.html" class="exit-link" target="_blank" rel="noopener">Sources</a>
                 <button class="reset-all" id="resetAll">Reset</button>
             </div>
-            <div class="panel-version">v0.5.3</div>
+            <div class="panel-version">by pteroscillator<br>v0.5.4</div>
         </div>
     </div>
 
