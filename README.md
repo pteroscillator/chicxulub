@@ -14,7 +14,7 @@ Three qualities, chosen at the start or later in the side panel:
 
 A short speed test suggests one of them. Standard and High need WebGL 2.
 
-The view is a scientific reconstruction: no one observed the impact, and all values are estimates. The sources are listed on the page itself (`sources.html`).
+The view is a reconstruction: no one observed the impact, and all values are estimates. The sources are listed on the page itself (`sources.html`).
 
 License: MIT, see `LICENSE`. It covers the code of this app, not the third-party data below.
 
