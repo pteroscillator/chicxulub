@@ -4,8 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
-    <meta name="description" content="The Chicxulub impact 66 million years ago, seen from the ground and from space.">
-    <title>Chicxulub Impact</title>
+    <meta name="description" content="Watch the asteroid impact that ended the age of the dinosaurs, 66 million years ago, in 3D, from the ground and from space. Runs in the browser.">
+    <title>Chicxulub Impact - 3D simulation of the dinosaur asteroid</title>
+    <link rel="canonical" href="https://pteroscillator.github.io/chicxulub/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="pteroscillator">
+    <meta property="og:title" content="Chicxulub Impact - 3D simulation of the dinosaur asteroid">
+    <meta property="og:description" content="Watch the asteroid impact that ended the age of the dinosaurs, 66 million years ago, in 3D, from the ground and from space. Runs in the browser.">
+    <meta property="og:url" content="https://pteroscillator.github.io/chicxulub/">
+    <meta property="og:image" content="https://pteroscillator.github.io/img/chicxulub-share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.ico" sizes="32x32">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -384,6 +394,7 @@
         .panel-body > .end-row { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .end-row > * { min-width: 0; white-space: nowrap; }
         .end-row > .reset-all { grid-column: 1 / -1; }
+        .panel-version { margin-top: 12px; font-size: 11px; text-align: center; color: #808080; }   /* same number as .intro-version */
         .panel-body > #sliders { margin-bottom: 18px; }
 
         .panel-body::-webkit-scrollbar { width: 4px; }
@@ -956,7 +967,7 @@
             </div>
             <button id="introPlay">START</button>
             <div class="intro-locs"></div>     <!-- buttons made from PRESETS -->
-            <div class="intro-version">v0.5.1</div>
+            <div class="intro-version">v0.5.2</div>
         </div>
     </div>
 
@@ -996,6 +1007,7 @@
                 <a href="sources.html" class="exit-link" target="_blank" rel="noopener">Sources</a>
                 <button class="reset-all" id="resetAll">Reset</button>
             </div>
+            <div class="panel-version">v0.5.2</div>
         </div>
     </div>
 
