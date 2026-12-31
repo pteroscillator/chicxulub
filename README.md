@@ -10,13 +10,17 @@ Three qualities, chosen at the start or later in the side panel:
 
 - Light: pictures made in advance from the 3D view (in `light/`) and blended into each other. For older computers and phones; no looking around and no zoom.
 - Standard: the 3D view at a lower resolution.
-- High: the 3D view at full resolution, with the landscape of the Gulf coast in 3D (not on phones). Heavy on the graphics card: for a recent computer.
+- High: the 3D view at full resolution, with the landscapes on the ground in 3D (not on phones). Heavy on the graphics card: for a recent computer.
 
 A short speed test suggests one of them. Standard and High need WebGL 2.
 
 The view is a reconstruction: no one observed the impact, and all values are estimates. The sources are listed on the page itself (`sources.html`).
 
 License: MIT, see `LICENSE`. It covers the code of this app, not the third-party data below.
+
+## Third-party code
+
+The shapes of the clouds are adapted from Cloudscape (https://github.com/Fishypants/cloudscape), MIT License, Copyright (c) 2026 Michael Cook; the full notice stands in the code of `index.html`.
 
 ## Third-party data
 
