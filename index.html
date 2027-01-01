@@ -394,6 +394,7 @@
         .end-row > * { min-width: 0; white-space: nowrap; }
         .panel-version { margin-top: 12px; font-size: 11px; line-height: 1.5; text-align: center; color: #808080; }   /* same number as .intro-version */
         .panel-body > #sliders { margin-bottom: 18px; }
+        #volumeRow { margin: 14px 0 0; }
 
         .panel-body::-webkit-scrollbar { width: 4px; }
         .panel-body::-webkit-scrollbar-track { background: transparent; }
@@ -631,6 +632,9 @@
            after START until the view is ready (startPicGone), so that no other picture shows in between */
         .start-pic { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: url(start.webp) center 65% / cover no-repeat; transition: opacity 0.9s ease, visibility 0s 0.9s; }
         .start-pic.gone { opacity: 0; visibility: hidden; }
+        /* High: the picture goes to black, then the scene comes out of it together with the first sound */
+        .start-pic::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 0.3s ease; }
+        .start-pic.black::after { opacity: 1; }
         @media (max-aspect-ratio: 9/10) { .start-pic { background-image: url(start-p.webp); } }
         @media (prefers-reduced-motion: reduce) { .start-pic { transition: none; } }
         .intro-box {
@@ -876,6 +880,7 @@
                 <span class="k"><kbd>W</kbd></span><span class="sep">:</span><span class="d">Real time on / off<small>switching off during playback speeds up smoothly from 1x to log time over 3 s</small></span>
                 <span class="k"><kbd>Q</kbd></span><span class="sep">:</span><span class="d">show / hide controls</span>
                 <span class="k"><kbd>0</kbd></span><span class="sep">:</span><span class="d">impact time<small>back to T-1 min, with the view, the speed and the zoom as at the start; the location is kept</small></span>
+                <span class="k"><kbd>M</kbd></span><span class="sep">:</span><span class="d">sound on / off</span>
                 <span class="k"><kbd>1</kbd> - <kbd class="loc-max">5</kbd></span><span class="sep">:</span><span class="d">locations<small id="locKeys"></small></span>
             </div>
 
@@ -906,6 +911,7 @@
             <p>From space, the re-entry glow: behind the landing front the air 60 to 80 km up glows dull red where the ejecta re-enter, as bright as seen from the ground (about 0.7 cd/m2 overhead; qualitative, and how bright the re-entry glow was is debated). At each place it rises over about 5 min after the landing, holds for about 10 min, then fades over about an hour. From the low orbit it shows on the night side once the plume has faded, brightest along the limb, where the thin glowing layer is seen edge-on. From the high orbit it does not show: the eye adapts to the sunlit crescent in the same view, and the glow is about 5 000 times fainter than that level. It would show only if drawn far brighter than the model gives.</p>
             <p>From space, the dust and the smoke: after the ejecta land, a global layer spreads with the landing front from ground zero and covers the globe by about T+80 min. It has three parts, each with its own optical depth and top. Spherules: about 20 at first, injected about 70 km up, falling out within a few days (Toon et al. 2016). Fine dust: about 90 (Toon et al. 2016 give near 100), part with the landing front, the rest spreading evenly within about a week (as in Senel et al. 2023), its top settling from about 80 to 45 km. Soot from global fires: about 300, scaled from the soot of Bardeen et al. 2017, injected over about a day as in their model, at first over land, partly rained out within days, then lofted to about 80 km by T+10 d (Bardeen et al.: up to 90 km). The fast spread of the first dust follows Artemieva and Morgan 2020 (after 1 h some ejecta are about 8 000 km out, above 50 km). Sunlight through the layer is computed with a two-stream approximation: under the dust and spherules the globe turns pale tan, and once the soot has risen above the dust, from about T+6 to 8 d, dark grey. The sunlight reaching the ground ("Ground" in the panel, a quarter of the way round the globe) is darker than a moonlit night from about T+1.5 h, half an hour after the layer arrives there; Bardeen et al. give under 1 % of normal sunlight for most of the first two years. The winds that drift the layer are illustrative. Apart from the sourced values named here, the amounts, heights, timing, colours and reflectivity of the layer are estimates. The faint glow of the global fires through the layer at night is not drawn.</p>
             <p>From space, the timeline and the display: the two orbit views run on to T+30 d (the ground views stop at T+3 h, T+4 h on the Gulf coast), with marks at T+1 h, T+1 d and T+30 d; past T+3 h playback speeds up to 50 000 times real time, so the month passes in about 1.5 min at the default speed and the globe turns about once every 2 s from the high orbit. The plume is no longer drawn from about T+9 h, when it has spread too thin to see. The eye adapts to the lit part of the view only, so black space does not count. From T+3 h to T+12 h the adaptation is held at or above about the level of the sunlit Earth before the impact, so the darkened globe looks dark instead of being brought back to mid-grey: a display choice, not a model of the eye.</p>
+            <p>Sound (at Albion, in High): a reconstruction too, and the freest part of this page. Nobody knows how it sounded. The sounds come when they would at that place: nothing at the impact itself, the first jolt about 50 s later, the air blast after 13 min. Everything is far quieter than it was, and the quiet moments louder. Artistic licence: the frogs, crickets and cicadas are of today, the fire, the flow of debris and the waves are recordings of much smaller ones, and the giant waves at Albion are a licence themselves. In space there is no sound. The recordings and their authors are listed in the <a href="sources.html" target="_blank" rel="noopener">Sources</a>.</p>
             <p>Quality: Light shows pictures made in advance from the 3D view and blended into each other, so it asks very little of the graphics card; looking around and zoom need the 3D view. Its pictures come from an earlier version: the landscapes and the explosion look different there, the globe has no clouds and cannot be turned, and the giant waves at the Mexico coast do not show. Standard is the 3D view at a lower resolution. High is the full resolution, with the landscapes on the ground in 3D, drawn at a lower resolution than the sky (not on phones). A short speed test of the graphics selects one when the page opens; your own choice is kept instead, in this browser only, and so is a note that the 3D is running, so that Light is selected after a crash. Nothing is sent anywhere.</p>
             <p>Display: high dynamic range rendering, exposure set by eye adaptation to the mean log luminance of the view, glare included (faster to light than to dark; dark adaptation is shortened here, in reality it takes many minutes), filmic tone mapping and rod (scotopic) vision at low light, which removes colour. Very bright sources get a glare halo, as scattered light in the eye.</p>
             <p>Brighter than the eye can follow: above about 1 000 000 cd/m2 a real eye is blinded. Here the exposure keeps adapting, like a camera with automatic exposure, so the fireball and the plume stay visible. With the default settings, the entry needs this from about T-10 s to T-1 s; at its peak (about T-8 s to T-4 s) the view is lit to up to about 25 000 000 cd/m2. Stopped at the eye's limit, most of the view would turn white for about 5 s, and parts of it for about 9 s; just after impact, only the fireball itself would burn out to white, for a few seconds. A real observer would also be flash-blinded, with afterimages lasting tens of seconds to minutes, and would see little of the early fireball and the rising dust cloud. Neither effect is shown.</p>
@@ -977,7 +983,7 @@
             </div>
             <button id="introPlay"><span class="disc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2L18 10L5 18Z" fill="currentColor"/></svg></span><span class="name">START</span></button>
             <div class="intro-locs"></div>     <!-- buttons made from PRESETS -->
-            <div class="intro-version">v0.6.1</div>
+            <div class="intro-version">v0.6.2</div>
         </div>
     </div>
 
@@ -999,6 +1005,15 @@
             <div class="presets"></div>        <!-- buttons made from PRESETS -->
             <div class="group-label">Quality<span class="score" id="qScore" title="Speed test of the graphics made when the page opened: High from 20, Standard from 7"></span></div>
             <div class="quality"></div>        <!-- buttons made from QUALITIES -->
+            <div class="group-label">Sound<span class="score" id="soundNote"></span></div>
+            <div class="toggle-pair">
+                <button id="soundOn" title="Sound on (M)">On</button>
+                <button id="soundOff" title="Sound off (M)">Off</button>
+            </div>
+            <div class="slider" id="volumeRow">
+                <div class="slider-top"><span class="label">Volume</span><span class="right"><span class="value" id="volumeValue"></span><button class="r-btn" id="volumeReset" title="Reset to default">R</button></span></div>
+                <input type="range" id="volume" min="0" max="100" step="1" value="60" aria-label="Volume">
+            </div>
 
             <div class="divider"></div>
 
@@ -1016,10 +1031,12 @@
                 <a href="https://pteroscillator.github.io/" class="exit-link">Home</a>
                 <a href="sources.html" class="exit-link" target="_blank" rel="noopener">Sources</a>
             </div>
-            <div class="panel-version">by pteroscillator<br>v0.6.1</div>
+            <div class="panel-version">by pteroscillator<br>v0.6.2</div>
         </div>
     </div>
 
+    <!-- Sound: the engine, the sounds and the mixes; the recordings (sound/) are loaded after START -->
+    <script src="sound/sounds.js"></script>
     <script>
     'use strict';
 
@@ -2871,7 +2888,7 @@
         introOpen = false;
         $('intro').hidden = true;
         setBehindIntro(false);
-        // ensureAudio() goes here once the sound is added
+        SOUND.open();
         setPlaying(true);
         speedTest();               // if it has not run yet
         startOpening();
@@ -2881,7 +2898,8 @@
     function startPicGone() {
         if (introOpen || !startPic) return;
         startPic = false;
-        $('startPic').classList.add('gone');
+        const show = () => { $('startPic').classList.add('gone'); SOUND.appear(); };
+        if (quality === 'high') { $('startPic').classList.add('black'); setTimeout(show, 330); } else show();
     }
     $('introPlay').addEventListener('click', startFromIntro);
     // A location button sets that location (as the panel's buttons do) and starts at once
@@ -2939,6 +2957,8 @@
             $('menuToggle').click();   // show / hide controls, same as the hamburger
         } else if (!e.repeat && (e.key === 'w' || e.key === 'W')) {
             $('realtime').click();     // Real time / log time
+        } else if (!e.repeat && (e.key === 'm' || e.key === 'M')) {
+            SOUND.turn();              // sound on / off
         } else if (dg === 0) {
             e.preventDefault();
             if (!e.repeat) $('btnTime').click();   // Impact time, same as the button
@@ -2993,8 +3013,12 @@
     const landC = () => viewKey !== 'ground' ? null : LANDS[landKey] || null;
     // When playback begins to slow down before the first crest (s): from then on the tsunami counts for the resolution too
     const tsuFrom = T => T.T0 - T.slow[0];
+    const QUIET = [160, 600];
     function rateCap(t) {
         let c = t > 0 ? Math.min(RATE_CAP_AFTER * Math.pow(Math.max(1, t / T_CAP_RISE), CAP_RISE_POW), RATE_CAP) : RATE_CAP;
+        // Albion: one minute of playback from the air blast to the first waves in view (about T+1 h 26 min 50 s), at the default speed: the
+        // blast rings out at the pace it came, then the time goes up to QUIET[0] x within QUIET[1] s, until the waves slow it down
+        if (landKey === 'albion' && landTsu() && t > model.fx.tBlast) c = Math.max(c, RATE_CAP_AFTER * Math.pow(QUIET[0] / RATE_CAP_AFTER, smoothstep(0, QUIET[1], t - model.fx.tBlast)));
         if (landTsu() && t > 0) c = Math.min(c, tsuCap(landTsu(), t));
         // Albion: real time while the flow comes in from the sea and passes
         if (tallFlow() && viewKey === 'ground' && quality !== 'light' && t > 0 && model.fx.dist <= DEP_NEAR[1]) {
@@ -12999,6 +13023,373 @@ void main() {
         }
         return queue.length > 1 || (queue.length === 1 && now - queue[0].t > 40);
     }
+    // =====================================================================
+    // Sound (High only, not on phones; Albion so far)
+    // =====================================================================
+    // The engine, the sounds and the mixes of the scenes are in SOUND_DATA. The simulated time only decides what is heard, how loud and from
+    // where: pitch, speed and rhythm run on their own clock, in real seconds, whatever the timeline does
+    const SOUND = (() => {
+        const D = window.SOUND_DATA, NONE = () => {};
+        if (!D || !window.AudioWorkletNode) return { tick: NONE, idle: NONE, open: NONE, appear: NONE, turn: NONE, moved: false, off: true };
+        const scene = name => D.MOMENTS.findIndex(q => q.name === name);
+        const { DAY, NIGHT } = D, FLASH = scene('Flash'), SHAKING = scene('Shaking'), GRAINS = scene('First grains'), FLOW = scene('Ejecta and flow'), BURIAL = scene('After the burial'), WAVES = scene('Waves');
+        const FIRST_GRAINS = 15, FLOW_S = 95, WAVES_FROM = 900;       // s: the grains before the curtain's base, the flow after it has reached the eye, the sea before the first crest
+        // s, time constants (a third of the whole passage): each scene comes in slowly over the one before, and only what has its own course
+        // (SHAPED: the fires as drawn, the rumble after the jolt, the flow, the surf) keeps to the picture
+        const PASSAGE = { [FLASH]: 2.7, [SHAKING]: 2, [GRAINS]: 1.5, [FLOW]: 1.5, [BURIAL]: 2.7, [WAVES]: 5 };
+        const BLEND = 0.67, CUT = 0.01, PAUSED = 1.2, TO_SPACE = 1.7, TRAIL = 2.5;      // s, time constants: what has its own course and day to night, jumps, pause, leaving for orbit (about 5 s), a recording that the next scene does not have
+        const CALM = 6, CALM_AFTER = 10;                              // s without thunder or blocks, before and after the air blast
+        const CRESTS = 4;                                             // giant waves with a sound of their own; the later ones pass every 10 s and only swell the surf
+        const db = x => Math.pow(x / 100, 2);
+
+        // ---- What can be heard: one line per sound, in a fixed order ----
+        // mix: [scene][sound] = how loud, 1 being the sound's own level
+        const mix = D.MOMENTS.map(q => Object.assign({}, q.on, q.fire ? { [q.fire]: 1 } : {}, Object.fromEntries(Object.entries(q.play || {}).map(([id, w]) => [id, w.loud]))));
+        mix[BURIAL].blast = 1;
+        const uses = id => D.MOMENTS.map((q, i) => i).filter(i => mix[i][id] > 0);
+        const list = [
+            ...D.MACHINES.map(m => ({ id: m.id, name: m.name, kind: 'machine', type: m.type, v: m.presets[0].v })),
+            ...D.EVENTS.map(m => ({ id: m.id, name: m.name, kind: 'event', type: m.type, v: m.presets[0].v })),
+            ...Object.values(D.SAMPLES).flat().map(([id, , title, seconds, , , level]) => ({
+                id: String(id), name: title, kind: D.MOMENTS.some(q => q.play && q.play[id] && q.play[id].loop) ? 'loop' : 'single', parts: {}, ready: false, node: null,
+                v: Object.assign({ level, tone: 20000, low: 18, start: 0, length: Math.min(35, seconds), blend: 1.5, tuning: 0, width: 100, reverb: 0 }, D.KEPT[id])
+            }))
+        ].filter(x => uses(x.id).length);
+        const byId = Object.fromEntries(list.map(x => [x.id, x]));
+        list.forEach(x => { x.now = x.sent = 0; x.next = Infinity; x.side = x.back = x.wide = 0; x.hz = Infinity; });
+        // (a loop that the scene does not list plays as where it is listed)
+        const partOf = (x, i) => (D.MOMENTS[i].play || {})[x.id] || (x.kind === 'loop' && D.MOMENTS.map(q => (q.play || {})[x.id]).find(w => w && w.loop)) || {};
+        const keyOf = w => (w.loop ? 'loop' : 'once') + (w.from ?? '') + '-' + (w.length ?? '');
+
+        // ---- Set-up, inside a click or a key ----
+        const saved = Number(store.get('volume'));
+        let ctx = null, engine = null, ready = null, bus, send, volume, loudness = saved >= 1 && saved <= 100 ? saved : 60, sounds = store.get('sound') !== 'off', opened = false, meters = null;
+        const slide = (p, x, t = 0.02) => p.setTargetAtTime(x, ctx.currentTime, t);
+        const gainOf = x => db(x) * 2;
+        function setup() {
+            try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not Safari */ }
+            ctx = new AudioContext();
+            bus = ctx.createGain(); send = ctx.createGain(); volume = ctx.createGain();
+            volume.gain.value = sounds ? gainOf(loudness) : 0;
+            // Limiter, with the automatic make-up gain of the compressor cancelled
+            const lim = ctx.createDynamicsCompressor(), trim = ctx.createGain();
+            lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.25;
+            trim.gain.value = Math.pow(10, -0.6 * 3 * (1 - 1 / 20) / 20);
+            bus.connect(volume).connect(lim).connect(trim).connect(ctx.destination);
+            SOUND.out = trim;
+            // A data address, not a blob: Chrome refuses a blob when the page is opened from the disk
+            ready = ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,' + encodeURIComponent('(' + D.engineModule + ')();')).then(() => {
+                const e = new AudioWorkletNode(ctx, 'lab', { numberOfInputs: 1, outputChannelCount: [2] });
+                e.port.onmessage = ({ data }) => { if (data.levels) Object.assign(SOUND.levels, data.levels); };
+                send.connect(e).connect(bus);
+                e.port.postMessage({ make: list.filter(x => x.type).map(x => ({ id: x.id, type: x.type, v: x.v })), blend: 2, decay: 6, meter: !!meters });
+                engine = e;
+            });
+            ready.then(load).catch(err => console.warn('Sound: ' + err.message));
+        }
+        const tell = m => { if (engine) engine.port.postMessage(m); };
+        // A recording is a small script (sound/ID.js): a page opened from the disk may not read other files
+        const fetched = id => new Promise((ok, no) => {
+            const el = document.createElement('script'), get = () => { const x = window.SOUND_FILES[id]; delete window.SOUND_FILES[id]; el.remove(); x ? ok(x) : no(new Error('no recording ' + id)); };
+            el.src = 'sound/' + id + '.js'; el.onload = get; el.onerror = () => { el.remove(); no(new Error('no recording ' + id)); };
+            document.head.append(el);
+        });
+        // One after the other, in the order of the scenes; each sound joins in when it is there. Those of the day wait until they are needed
+        async function load() {
+            const first = x => Math.min(...uses(x.id).map(i => i === DAY ? 99 : i));
+            for (const x of list.filter(q => q.parts).sort((a, b) => first(a) - first(b))) {
+                while (first(x) === 99 && !(now.dark < 0.99 && now.scene === null && HEARD[now.place])) await new Promise(r => setTimeout(r, 400));
+                let b; try { b = await ctx.decodeAudioData(Uint8Array.from(atob(await fetched(x.id)), c => c.charCodeAt(0)).buffer); } catch (err) { console.warn('Sound: ' + err.message); continue; }
+                x.gain = D.matched(b);
+                for (const i of uses(x.id)) {
+                    const w = partOf(x, i), k = keyOf(w);
+                    if (!x.parts[k]) {
+                        const p = x.parts[k] = D.cutPart(ctx, b, w.from ?? x.v.start, w.length ?? x.v.length, w.loop ? x.v.blend : 0);
+                        if (w.loop && SPREAD[x.id]) { const y = p.getChannelData(1), z = y.slice(), h = z.length >> 1; y.set(z.subarray(h)); y.set(z.subarray(0, h), z.length - h); }       // (a loop can begin anywhere)
+                    }
+                    await new Promise(r => setTimeout(r, 30));          // the picture first
+                }
+                x.ready = true;
+            }
+        }
+
+        // ---- Recordings ----
+        const SPREAD = { 675730: 1, 147239: 1 };
+        function start(x, i, loud, fade) {
+            const w = partOf(x, i), src = ctx.createBufferSource(), low = ctx.createBiquadFilter(), tone = ctx.createBiquadFilter(), pan = ctx.createStereoPanner(), gate = ctx.createGain(), level = ctx.createGain(), room = ctx.createGain();
+            src.buffer = x.parts[keyOf(w)]; src.loop = !!w.loop; src.playbackRate.value = Math.pow(2, x.v.tuning / 12);
+            low.type = 'highpass'; low.Q.value = 0; low.frequency.value = x.v.low; tone.type = 'lowpass'; tone.Q.value = 0;
+            tone.frequency.value = toneOf(x); pan.pan.value = x.side; level.gain.value = gainOf(x.v.level) * x.gain; room.gain.value = x.v.reverb / 100;
+            src.connect(low).connect(tone);
+            // Almost mono recordings of something that is all around: left and right come from two halves of the loop (SPREAD), mixed together
+            // while it is far
+            let widen = NONE;
+            if (SPREAD[x.id]) {
+                const split = ctx.createChannelSplitter(2), merge = ctx.createChannelMerger(2), same = [0, 1].map(() => ctx.createGain()), cross = [0, 1].map(() => ctx.createGain());
+                tone.connect(split); merge.connect(pan);
+                for (const c of [0, 1]) { split.connect(same[c], c); split.connect(cross[c], c); same[c].connect(merge, 0, c); cross[c].connect(merge, 0, 1 - c); same[c].gain.value = (1 + x.wide) / 2; cross[c].gain.value = (1 - x.wide) / 2; }
+                widen = (w, t) => { for (const c of [0, 1]) { slide(same[c].gain, (1 + w) / 2, t); slide(cross[c].gain, (1 - w) / 2, t); } };
+            } else tone.connect(pan);
+            pan.connect(gate).connect(level).connect(bus); level.connect(room).connect(send);
+            gate.gain.value = 0; slide(gate.gain, loud, fade);
+            const k = { widen, src, tone, pan, gate, level, i, loud, ends: w.loop ? Infinity : performance.now() + src.buffer.duration / src.playbackRate.value * 1000 };
+            if (meters) { k.meter = ctx.createAnalyser(); k.meter.fftSize = 1024; level.connect(k.meter); }
+            src.onended = () => {
+                gate.disconnect(); level.disconnect();
+                if (x.node !== k) return;
+                x.node = null; const again = partOf(x, now.scene ?? i).again; x.next = again ? performance.now() + again * (700 + 600 * Math.random()) : Infinity;
+            };
+            // The calm ones do not always begin at the same place; thunder has its own course
+            src.start(0, w.loop && !w.length ? Math.random() * src.buffer.duration : 0);
+            x.node = k;
+        }
+        function stop(x, time) { const k = x.node; if (time < 0.1 && x.trail) { slide(x.trail.gate.gain, 0, time); x.trail = null; } if (!k) return; x.node = null; if (time === TRAIL) x.trail = k; slide(k.gate.gain, 0, time); k.src.stop(ctx.currentTime + time * 8); }
+        const toneOf = x => Math.min(ctx.sampleRate * 0.45, Math.min(x.v.tone, x.hz) * (1 - 0.7 * x.back));
+
+        // ---- Time ----
+        // Real seconds until the simulated time te at the playback's own pace (< 0: since then); beyond the horizon: infinite
+        function until(te, horizon) {
+            let t = ui.t, w = 0; const way = te >= t ? 1 : -1, h = 0.1;
+            while (w < horizon) {
+                const r = currentRate(t) * h;
+                if (Math.abs(te - t) <= r) return way * (w + Math.abs(te - t) / r * h);
+                t += way * r; w += h;
+            }
+            return way * Infinity;
+        }
+        const placeNow = () => quality !== 'high' || PHONE.matches ? 'off' : viewKey !== 'ground' ? 'space' : landKey;
+        const HEARD = { albion: 1 };                                  // the places with a sound
+        const wave = () => { const T = landTsu(); return T && { T, run: ALB_SHORE / T.V * (1 + ALB_SHORE / 3000) }; };       // run: s from the shore to the eye, as drawn
+        function sceneAt(t) {
+            const f = model.fx, T = landTsu();
+            return t < 0 ? null : t < f.tP ? FLASH : t < f.tEj - FIRST_GRAINS ? SHAKING : t < f.tEj ? GRAINS : t < f.tEj + flowAt() + FLOW_S ? FLOW : !T || t < T.T0 - WAVES_FROM ? BURIAL : WAVES;
+        }
+        // The single events: when (s), how many real seconds before it the sound must begin, how loud
+        function events() {
+            const f = model.fx, W = wave(), all = [{ key: 'jolt', id: 'jolt', te: f.tP, lead: 0, i: SHAKING, k: 1 }, { key: 'blast', id: 'blast', te: f.tBlast, lead: 0, i: BURIAL, k: 1 }];
+            if (W) for (let k = 0; k < CRESTS; k++) all.push({ key: 'wave' + k, id: 'wave', te: W.T.T0 + W.run + k * W.T.P, lead: byId.wave.v.attack, i: WAVES, k: Math.pow(W.T.K, k) });
+            return all;
+        }
+        // The crests as they pass under the eye: 0 to 1, each lower than the one before
+        function surf(t) {
+            const W = wave(); let a = 0;
+            if (W) for (let k = 0; k < W.T.N; k++) { const x = t - W.T.T0 - W.run - k * W.T.P; a = Math.max(a, Math.pow(W.T.K, k) * (x < 0 ? smoothstep(-50, 0, x) : Math.exp(-x / 220))); }
+            return a;
+        }
+
+        // The water over the ground at the eye, as drawn (tsuRise, tsuFall): 0 dry to 1 covered, and whether the first crest has come
+        const SOAKED = 0.25;                                          // what is left of the grains in the water once it has drained: pools
+        function water(t) {
+            const W = wave(); if (!W) return { now: 0, been: false };
+            const x = t - W.T.T0, k = clamp(Math.floor((x - W.run) / W.T.P), 0, W.T.N - 1), xk = x - k * W.T.P, u = xk - W.run, r = W.T.rise;
+            if (x < W.run) return { now: 0, been: false };
+            const b = clamp((xk - 320) / 265, 0, 1), up = r[0] * smoothstep(r[2], r[3], u) + r[1] * smoothstep(15, 150, u), down = 1 - 0.42 * smoothstep(255, 345, xk) - 0.58 * lerp(b, b * b * (3 - 2 * b), 0.35);
+            return { now: smoothstep(0, 5, W.T.A * Math.pow(W.T.K, k) * Math.min(up, down) - landC().ground - DEP_FLOW_M), been: true };
+        }
+
+        // ---- How loud each sound should be now ----
+        // The fire grows as drawn, from the share of the litter and of the crowns in flames: crackles first, then the forest, then the deep roar
+        const FIRE = { maple17: g => Math.sqrt(clamp(g / 0.45, 0, 1)), maple10: (g, c) => Math.sqrt(clamp(c / 0.2, 0, 1)), 387924: (g, c) => clamp(c / 0.2, 0, 1) };
+        // The animals sink to their level of the Flash, then fall silent as the forest catches fire: none is left when the ground shakes
+        const ANIMALS = { frogs: 1, cicadas: 1, 387868: 1, 135561: 1, 210540: 1, 434675: 1, 536915: 1 };
+        // The flow: its mass is heard first, far and muffled; the mud and the stones only as it comes near. far: how loud at first; from: when it
+        // begins to grow (s before its front reaches the eye); hz: its brightness far away and once it has thickened (at the front: its own)
+        const DEBRIS = { 675730: { far: 0.1, from: 11, hz: [200, 400] }, 147239: { far: 0, from: 8, hz: [450, 700] } };
+        // It goes on into the burial: once it has passed it moves away on the other side, lower and duller, as the air clears
+        const AWAY = [60, 280];                                       // s after its front reached the eye
+        function course(x, S) {
+            const c = DEBRIS[x.id], e = model.fx.tEj + flowAt(), t = S.t; if (!c) return Infinity;
+            return Math.exp(t < e ? lerp(Math.log(c.hz[0]), Math.log(12000), smoothstep(e - 11, e, t)) : lerp(Math.log(12000), Math.log(c.hz[1]), smoothstep(e + AWAY[0], e + AWAY[1], t)));
+        }
+        const WET = { plops: 1, 202898: 1 };
+        // (2: also when it ends)
+        const SHAPED = { [FLASH]: Object.assign({}, FIRE, ANIMALS), [SHAKING]: { rumble: 1 }, [FLOW]: Object.assign({}, DEBRIS, FIRE), [BURIAL]: Object.assign({ 361401: 1, 320788: 1 }, DEBRIS), [WAVES]: Object.assign({ 376794: 1, 376799: 1, hail: 2 }, WET) };
+        const SURF = { 376794: 1, 376799: 1 }, DISTANT = { 361401: 1, 320788: 1 };
+        function inScene(i, x, S) {                                    // i null: before the impact, day and night by the height of the Sun
+            if (i === null) { const n = D.darkAt(S.sunEl); return Math.sqrt((1 - n) * (mix[DAY][x.id] || 0) ** 2 + n * (mix[NIGHT][x.id] || 0) ** 2); }
+            const a = mix[i][x.id] || 0, t = S.t, f = model.fx;
+            if (i === FLOW && FIRE[x.id]) { const e = f.tEj + flowAt(); return lerp(mix[GRAINS][x.id] || 0, a, smoothstep(e - 7, e - 1, t)); }      // the front of the flow puts the fire out
+            if (i === FLASH && ANIMALS[x.id]) return lerp(inScene(null, x, S), a, smoothstep(0, 8, t)) * (1 - smoothstep(10, 35, t));
+            if ((i === FLOW || i === BURIAL) && DEBRIS[x.id]) { const e = f.tEj + flowAt(), q = DEBRIS[x.id]; return mix[FLOW][x.id] * lerp(q.far, 1, smoothstep(e - q.from, e, t)) * Math.pow(1 - smoothstep(e + AWAY[0], e + AWAY[1], t), 1.5); }
+            // The grains fall on the ash until the first wave, then into the water, and into pools between the waves
+            if (i === WAVES && x.id === 'hail') return water(t).been ? a : mix[BURIAL].hail;
+            if (!a) return 0;
+            if (i === WAVES && WET[x.id]) { const w = water(t); return w.been ? a * lerp(SOAKED, 1, w.now) : 0; }
+            if (i === FLASH && FIRE[x.id]) return S.burn ? a * FIRE[x.id](S.burn.ground[0], S.burn.crown[0]) : 0;
+            if (i === SHAKING && x.id === 'rumble') return a * lerp(0.4, 1, smoothstep(f.tP, f.tS + 4, t));
+            if (i === BURIAL && DISTANT[x.id]) return a * now.calm;
+            if (i === WAVES && landTsu()) {
+                const near = smoothstep(landTsu().T0 - WAVES_FROM, landTsu().T0, t);
+                if (x.id === 'sea') return a * lerp(0.45, 1, near);
+                // (376794 has one wave that stands out: gone once the last crest has passed, when all is still)
+                const W = wave(), last = W.T.T0 + W.run + (W.T.N - 1) * W.T.P;
+                if (SURF[x.id]) return a * lerp(0.35 * near, 1, surf(t)) * (x.id === '376794' ? 1 - smoothstep(last + 60, last + 800, t) : 1);
+            }
+            return a;
+        }
+        // In a pause the violent sounds sink into the ambience instead of droning on
+        const REST = { [SHAKING]: { rumble: 0.45 }, [GRAINS]: { hail: 0.6 }, [FLOW]: { 675730: 0.4, 147239: 0.3, hail: 0.6 }, [BURIAL]: { 675730: 0.4, 147239: 0.3 } };
+
+        // ---- From where ----
+        // How far a sound moves to the side as the view turns away from its source; seen from behind, it is a little duller
+        const FROM = { sea: ['sea', 0.6], wave: ['sea', 0.6], 376794: ['sea', 0.6], 376799: ['sea', 0.6], blast: ['site', 0.6], flow: ['site', 0.7], 675730: ['site', 0.7], 147239: ['site', 0.7], rumble: ['site', 0.2], 361401: ['site', 0.3], 320788: ['site', 0.3] };
+        function direct(S) {
+            const L = landC(); if (!L) return;
+            const az = { sea: Math.atan2(L.sea[0], L.sea[1]) / DEG, site: model.gz.az }, over = surf(S.t), e = model.fx.tEj + flowAt();
+            for (const id in FROM) {
+                const x = byId[id], [from, far] = FROM[id], gone = DEBRIS[id] && S.t > e, r = (az[from] + (gone ? 180 : 0) - cam.yaw) * DEG;
+                // All around once it is there: the flow when its front passes, the water under each crest
+                const open = gone ? 0.8 * smoothstep(e + 90, e + 220, S.t) : id === 'flow' || DEBRIS[id] ? 1 - smoothstep(e - 6, e, S.t) : from === 'sea' ? 1 - 0.8 * over : 1;
+                const side = Math.sin(r) * far * open, back = Math.max(0, -Math.cos(r)) * open;
+                if (DEBRIS[id]) {
+                    const hz = course(x, S), wide = 1 - open;
+                    if (Math.abs(hz / x.hz - 1) > 0.03 || Math.abs(wide - x.wide) > 0.02) { x.hz = hz; x.wide = wide; if (x.node) { slide(x.node.tone.frequency, toneOf(x), 0.05); x.node.widen(wide, 0.05); } }
+                }
+                if (Math.abs(side - x.side) < 0.01 && Math.abs(back - x.back) < 0.02) continue;
+                x.side = side; x.back = back;
+                if (x.type) tell({ id, side, back }); else if (x.node) { slide(x.node.pan.pan, side, 0.05); slide(x.node.tone.frequency, toneOf(x), 0.05); }
+            }
+        }
+
+        // ---- Every frame ----
+        const now = { place: null, scene: null, calm: 1, blast: Infinity, dark: 0 };
+        let last = 0, landed = 0, armed = {}, hold = false, nextBlock = Infinity, openedAt = 0, knock = false;
+        const fire = (id, loud, own) => { tell({ id, fire: 1, loud, own }); SOUND.fired(id, loud, own); };
+        const hush = quick => list.forEach(x => { if (x.kind === 'event') tell({ id: x.id, on: false, quick }); if (x.kind === 'single') stop(x, quick ? 0.03 : TO_SPACE); });
+        function tick(S) {
+            note();
+            if (!opened || !ctx) return;
+            const clock = performance.now(), dt = clamp((clock - last) / 1000, 0, 0.25), place = placeNow(), first = now.place === null, moved = SOUND.moved;
+            last = clock; SOUND.moved = false;
+            if (moved && openedAt && clock - openedAt > 1500) openedAt = Math.min(openedAt, clock - 6000);       // a jump just after START: at once, as later
+            const changed = place !== now.place, before = now.place, here = !!HEARD[place];
+            now.place = place;
+            if (ui.playing) hold = false;
+            const runs = (ui.playing || hold) && !ui.scrubbing && here;
+            if (!first && (moved && here || changed) && clock - openedAt > 3000) hush(here || !HEARD[before] || place !== 'space');         // (leaving for orbit: a slow fade)
+            if (changed || moved || ui.scrubbing) { landed = clock + 250; armed = {}; }
+            if (!engine) return;
+
+            // The opening: nothing while the 3D is being prepared. The far block comes with the picture (appear), then the ambience rises
+            const early = knock || clock - openedAt < 250, rising = clock - openedAt < 6000;
+
+            // The scene, and the real time to the air blast
+            const i = here ? sceneAt(S.t) : null, entered = changed || i !== now.scene, landing = changed || moved;
+            now.scene = i; now.dark = D.darkAt(S.sunEl);
+            now.blast = i === BURIAL ? until(model.fx.tBlast, CALM + 10) : Infinity;
+            now.calm = now.blast >= 0 ? lerp(0.12, 1, smoothstep(CALM, CALM + 2.5, Math.min(now.blast, 99))) : lerp(0.12, 1, smoothstep(5, 15, Math.min(-now.blast, 99)));
+
+            // Continuous sounds
+            const cut = (moved || changed && here) && !rising && !early, rest = !ui.playing && !hold && REST[i] || {}, tau = here ? (ui.playing || hold ? BLEND : PAUSED) : place === 'space' ? TO_SPACE : 0.15;
+            for (const x of list) {
+                if (x.kind !== 'machine' && x.kind !== 'loop') continue;
+                const goal = here && !early ? inScene(i, x, S) * (rest[x.id] || 1) : 0;
+                const slow = tau === BLEND && i !== null && !(SHAPED[i] && SHAPED[i][x.id] && (SHAPED[i][x.id] === 2 || goal > 0 || mix[i][x.id] > 0)) ? PASSAGE[i] : rising && here ? 0.8 : tau;
+                x.now = cut ? goal : x.now + (goal - x.now) * (1 - Math.exp(-dt / slow));
+                if (goal === 0 && x.now < 0.002) x.now = 0;
+                if (x.kind === 'machine') {
+                    if (Math.abs(x.now - x.sent) > 0.01 * x.sent || (x.now === 0) !== (x.sent === 0)) { tell({ id: x.id, on: x.now > 0, loud: x.now || x.sent, quick: true }); x.sent = x.now; }
+                } else if (!x.ready) { x.now = 0; } else if (x.now > 0) {
+                    const w = i === null ? (mix[NIGHT][x.id] ? NIGHT : DAY) : mix[i][x.id] ? i : x.node ? x.node.i : uses(x.id)[0];
+                    if (x.node && goal > 0 && keyOf(partOf(x, w)) !== keyOf(partOf(x, x.node.i))) stop(x, BLEND);
+                    if (!x.node) start(x, w, x.now, cut ? CUT : 0.05); else if (Math.abs(x.now - x.node.loud) > 0.01 * x.node.loud) { x.node.loud = x.now; slide(x.node.gate.gain, x.now, cut ? CUT : 0.03); }
+                } else stop(x, CUT);
+            }
+            direct(S);
+
+            // Recordings that come back, and the far blocks: never in a pause, and none in the calm before the air blast
+            const calmFor = s => { if (i !== BURIAL || hold) return true; const u = until(model.fx.tBlast, s + CALM); return u > s + CALM || u < -CALM_AFTER; };
+            for (const x of list) {
+                if (x.kind !== 'single') continue;
+                const w = i === null ? {} : partOf(x, i), loud = i === null ? 0 : mix[i][x.id] || 0;
+                if (entered || landing) { if (!x.node) x.next = loud ? clock + (w.at || 0) * 1000 : Infinity; }
+                if (x.node && i === BURIAL && !hold && now.blast > 0 && now.blast < CALM) { stop(x, 0.5); x.next = clock; }
+                // In the next scene it takes that scene's level, or trails off within about 8 s
+                if (x.node && here && x.node.i !== i) { if (loud) { x.node.i = i; x.node.loud = loud; slide(x.node.gate.gain, loud, BLEND); } else stop(x, TRAIL); }
+                if (x.node && x.node.i === i && loud !== x.node.loud) { x.node.loud = loud; slide(x.node.gate.gain, loud); }
+                if (runs && clock > landed && x.ready && !x.node && loud && clock >= x.next) { const part = x.parts[keyOf(w)], s = part.duration / Math.pow(2, x.v.tuning / 12); if (calmFor(s)) start(x, i, loud, 0.01); }
+            }
+            const back = i !== null && D.MOMENTS[i].back && D.MOMENTS[i].back.block, r = (a, b) => a + (b - a) * Math.random();
+            if (!back) nextBlock = Infinity; else if (entered || landing) nextBlock = clock + (landing ? r(2000, 8000) : 0);
+            if (back && runs && clock > landed && clock >= nextBlock) {
+                // Never quite the same: size (lower and longer, or the other way), side, distance
+                if (calmFor(2.5)) { const size = r(-1, 1), v = byId.block.v; fire('block', mix[i].block * r(0.55, 1.05), { tone: v.tone * Math.pow(2, -0.6 * size + r(-0.3, 0.3)), subHz: v.subHz * Math.pow(2, -0.3 * size), decay: v.decay * Math.pow(2, 0.5 * size), rough: r(20, 60), pan: r(-0.8, 0.8) }); }
+                nextBlock = clock + r(back[0], back[1]) * 1000;
+            }
+
+            // Single events, at their exact time. After a jump just past one, only what is left of it is heard
+            if (ui.playing && !ui.scrubbing && here && clock > landed) for (const q of events()) {
+                if (armed[q.key] === false) continue;
+                const v = byId[q.id].v, lasts = v.attack + v.decay * 1.2, age = q.lead - until(q.te, Math.max(q.lead, lasts) + 1);
+                if (age < 0) continue;
+                armed[q.key] = false;
+                if (age < lasts) fire(q.id, mix[q.i][q.id] * q.k, age > 0.2 ? { age } : {});
+            }
+        }
+        // ---- The Sound buttons, the M key, the volume ----
+        let asleep = 0;
+        function turn(on = !sounds) {
+            if (on === sounds) return;
+            sounds = on; store.set('sound', on ? null : 'off'); show(); wake();
+            if (!ctx) return;
+            clearTimeout(asleep); slide(volume.gain, on ? gainOf(loudness) : 0, 0.05);
+            if (!on) asleep = setTimeout(() => ctx.suspend(), 500);
+        }
+        function setVolume(x) { loudness = x; store.set('volume', x === 60 ? null : x); if (ctx && sounds) slide(volume.gain, gainOf(x)); show(); }
+        function show() {
+            $('soundOn').classList.toggle('active', sounds); $('soundOff').classList.toggle('active', !sounds);
+            $('soundOn').setAttribute('aria-pressed', sounds); $('soundOff').setAttribute('aria-pressed', !sounds);
+            $('volume').value = loudness; $('volumeValue').textContent = loudness;
+        }
+        $('soundOn').addEventListener('click', () => turn(true)); $('soundOff').addEventListener('click', () => turn(false));
+        $('volume').addEventListener('input', () => { setVolume(Math.max(1, Number($('volume').value))); if (!sounds) turn(true); });
+        $('volumeReset').addEventListener('click', () => setVolume(60));
+        show();
+        // Why there is nothing to hear
+        let noted = null;
+        function note() {
+            const p = placeNow(), t = p === 'off' ? (PHONE.matches ? 'not on phones yet' : 'High only') : p === 'space' ? 'silence in space' : HEARD[p] ? '' : 'Albion only, so far';
+            if (t !== noted) $('soundNote').textContent = noted = t;
+        }
+
+        // The scene begins to come out of the black: the far block, heard once, in orbit too
+        function appear() {
+            if (!knock) return;
+            if (!engine) { if (ready) ready.then(appear); return; }
+            knock = false; openedAt = performance.now(); fire(D.OPENING.id, D.OPENING.loud);
+        }
+        // While the 3D view is being prepared: silent at START; for another place, the old one goes on
+        const idle = () => { if (opened && ctx && now.place !== null && now.place === placeNow()) tick(computeState(model, ui.t)); };
+
+        // ---- START, and any later click: the first one that finds High selected unlocks the sound ----
+        function wake() {
+            if (!opened || placeNow() === 'off' || !sounds) return;
+            if (!ctx) setup(); else if (ctx.state !== 'running' && !document.hidden) ctx.resume();
+        }
+        function open() {
+            if (opened) return;
+            opened = true; wake(); knock = !!ctx;
+        }
+        for (const type of ['click', 'keydown', 'touchend']) window.addEventListener(type, wake);
+        // Hidden tab: the picture stands still, so the sound fades out, and comes back with it
+        document.addEventListener('visibilitychange', () => {
+            if (!ctx) return;
+            if (document.hidden) { slide(bus.gain, 0, 0.2); setTimeout(() => { if (document.hidden) ctx.suspend(); }, 1200); }
+            else if (sounds) { ctx.resume(); slide(bus.gain, 1, 0.2); } else slide(bus.gain, 1, 0.2);
+        });
+
+        return {
+            tick, idle, open, appear, moved: false, levels: {}, fired: NONE,
+            list, mix, now, names: D.MOMENTS.map(q => q.name), HEARD, uses,
+            get ctx() { return ctx; }, get loading() { return list.some(x => x.parts && !x.ready); },
+            get hold() { return hold; }, set hold(on) { if (on) setPlaying(false); hold = on; landed = Math.min(landed, performance.now()); },
+            turn, get volume() { return loudness; }, set volume(x) { setVolume(x); },
+            watch() { meters = true; tell({ meter: true }); },
+            // Once more, now, as loud as in the scene i
+            again(id, i) { const x = byId[id]; if (!engine) return; if (x.kind === 'event') fire(id, mix[i][id] || 1, {}); else if (x.ready) { stop(x, 0.03); start(x, i, mix[i][id], 0.01); } }
+        };
+    })();
+
     function frame(now) {
         if (GLR && !TESTS) {
             if (GLR.gl.isContextLost()) lost3D();
@@ -13010,9 +13401,10 @@ void main() {
         lastTime = now;
         // The 3D being prepared: time stands still, the picture stays
         if (loading.old) $('load3d').classList.toggle('cover', !LIGHT.draw() && !startPic);
-        if (loading.on && !loading.settle || ensure3D()) { requestAnimationFrame(frame); return; }
+        if (loading.on && !loading.settle || ensure3D()) { SOUND.idle(); requestAnimationFrame(frame); return; }
         if (loading.settle) {
             settle3D(Math.max(dtw, 0));
+            SOUND.idle();
             requestAnimationFrame(frame);
             return;
         }
@@ -13020,14 +13412,16 @@ void main() {
         FADE.w = Math.max(0, FADE.w - Math.min(dtw, 0.05) / FADE_S);
         // Time moved while paused (slider, arrow keys): the exposure goes to the new picture's level
         if (!ui.playing && ui.t !== tShown) { snapAdaptation(true); rsOpen(); FADE.w = 0; }
+        if (ui.t !== tShown) SOUND.moved = true;       // a jump: slider, keys, buttons
         const tPrev = ui.t;
         advance(dtw);
         tShown = ui.t;
         syncTimeline();
-        if (nothingNew()) { requestAnimationFrame(frame); return; }
+        if (nothingNew()) { SOUND.tick(window.chicxulubState); requestAnimationFrame(frame); return; }
         const S = computeState(model, ui.t);
         updateCamera(S, dtw);
         updateShake(S, dtw);
+        SOUND.tick(S);
         if (GLR) {
             updateAdaptation(S, dtw, ui.t - tPrev);
             updateRenderScale(Math.max(0, raw));
